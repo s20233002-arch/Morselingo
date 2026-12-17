@@ -1,0 +1,2788 @@
+<!DOCTYPE html>
+<html lang="en" __gcrremoteframetoken="f8cb6daf6fb96998a92b504df9e3f3df"><head><script src="https://apis.google.com/_/scs/abc-static/_/js/k=gapi.lb.en.smUXTMp7CeY.O/m=gapi_iframes/rt=j/sv=1/d=1/ed=1/rs=AHpOoo_-UMASGI-dbLvJPxfO6N46l3l46A/cb=gapi.loaded_0?le=scs" async=""></script><script data-bard-client-injected="true">(function(firebaseConfig, initialAuthToken, appId) {
+        window.__firebase_config = firebaseConfig;
+        window.__initial_auth_token = initialAuthToken;
+        window.__app_id = appId;
+            })("\n{\n  \"apiKey\": \"AIzaSyCqyCcs2R2e7AegGjvFAwG98wlamtbHvZY\",\n  \"authDomain\": \"bard-frontend.firebaseapp.com\",\n  \"projectId\": \"bard-frontend\",\n  \"storageBucket\": \"bard-frontend.firebasestorage.app\",\n  \"messagingSenderId\": \"175205271074\",\n  \"appId\": \"1:175205271074:web:2b7bd4d34d33bf38e6ec7b\"\n}\n","eyJhbGciOiJSUzI1NiIsImtpZCI6ImU1MzJlZTE3NDhmMzVlYzA5NDhjNzI4ODgzMWYwYjZmZTU3OThhZWIiLCJ0eXAiOiJKV1QifQ.eyJzdWIiOiJmaXJlYmFzZS1hZG1pbnNkay1mYnN2Y0BiYXJkLWZyb250ZW5kLmlhbS5nc2VydmljZWFjY291bnQuY29tIiwiYXVkIjoiaHR0cHM6Ly9pZGVudGl0eXRvb2xraXQuZ29vZ2xlYXBpcy5jb20vZ29vZ2xlLmlkZW50aXR5LmlkZW50aXR5dG9vbGtpdC52MS5JZGVudGl0eVRvb2xraXQiLCJ1aWQiOiIxNDk5MTUyMzg2MjEwNjk1ODg2NCIsImlzcyI6ImZpcmViYXNlLWFkbWluc2RrLWZic3ZjQGJhcmQtZnJvbnRlbmQuaWFtLmdzZXJ2aWNlYWNjb3VudC5jb20iLCJjbGFpbXMiOnsiYXBwSWQiOiJjX2QxOWM4MzAzNGQwYjc3MmJfbW9yc2xpbmdvLmh0bWwtMjM4In0sImV4cCI6MTc5NzUwNDYyNiwiaWF0IjoxNzk3NTAxMDI2LCJhbGciOiJSUzI1NiJ9.k_h8VVUxs9xrE9HvvrueDyHhlxBgXrq_hQ_TJ_kykcmVOALOOuJQ8_lXUi7bhYqa5kp30j5s5JGNnI_f03Q64MSlX_-ao1FuJosVv1E_pQyyrr1Leaao4y0yWnOxxlZimsgJm9_6s6f6rHhoiqahGNjnKs_uicW_Ry7ZDzEdsGsw0FJrxQ_UDwoBaddH3zcn3QzSF3-X_XpRs66a6829Ub5dLsdKpEGIuAAHkZy6IZXJIbuygqoXHQqV7O-P6c6PJJ7wJ6u1XleF4CxbtaVh4qXPjzgLkVg7EZMYzpsNStEZa_uOhJESc84bG3k_GhD7f6cniqpv1LO0V7Igj_o08Q","c_d19c83034d0b772b_morslingo.html-238")</script><script data-bard-client-injected="true">
+  document.addEventListener('input', (event) => {
+    if (event.target && (event.target.isContentEditable || event.target.hasAttribute('contenteditable'))) {
+      const clonedDoc = document.cloneNode(true);
+      const injectedScripts = clonedDoc.querySelectorAll('[data-bard-client-injected="true"]');
+      injectedScripts.forEach(el => el.remove());
+      window.parent.postMessage({
+        type: 'inlineEdit',
+        html: '<!DOCTYPE html>\n' + clonedDoc.documentElement.outerHTML
+      }, '*');
+    }
+  });
+</script><script data-bard-client-injected="true">(function(){'use strict';window.addEventListener("message",a=>{a.data&&a.data.type==="SUPPLEMENTAL_DATA_UPDATE"&&window.dispatchEvent(new CustomEvent("supplementaldataupdate",{detail:a.data.data}))});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const SCROLL_KEYS = new Set([
+    'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight',
+    ' ', 'Spacebar', 'PageUp', 'PageDown', 'Home', 'End',
+  ]);
+  const HORIZONTAL_KEYS = new Set(['ArrowLeft', 'ArrowRight']);
+
+  function isTextEntryTarget(target) {
+    if (!target) return false;
+    const tagName = target.tagName;
+    return tagName === 'INPUT' || tagName === 'TEXTAREA' ||
+        tagName === 'SELECT' || target.isContentEditable === true;
+  }
+
+  // An element absorbs the key only if it both overflows on the axis being
+  // scrolled and is configured to scroll on that axis. The cheap dimension
+  // test runs first because getComputedStyle forces a style recalc, and this
+  // runs on every keypress. Each axis is read from its own longhand: the
+  // 'overflow' shorthand serializes as two values when the axes differ, which
+  // is the common 'overflow-x: hidden; overflow-y: auto' pane.
+  function canScroll(node, horizontal) {
+    const overflows = horizontal ? node.scrollWidth > node.clientWidth
+                                 : node.scrollHeight > node.clientHeight;
+    if (!overflows) return false;
+    const style = window.getComputedStyle(node);
+    const overflow = horizontal ? style.overflowX : style.overflowY;
+    return overflow === 'auto' || overflow === 'scroll';
+  }
+
+  // Walks up from the event target so nested scrollers keep their behavior.
+  // <body> is included because pages that pin the root height make it the
+  // scroll container.
+  function hasScrollableAncestor(target, horizontal) {
+    let node = target;
+    while (node && node !== document.documentElement) {
+      if (canScroll(node, horizontal)) return true;
+      node = node.parentElement;
+    }
+    return false;
+  }
+
+  function rootCanScroll(horizontal) {
+    const scroller = document.scrollingElement || document.documentElement;
+    if (!scroller) return false;
+    // Tolerate a pixel of rounding so subpixel layouts do not look scrollable.
+    return horizontal ? scroller.scrollWidth > window.innerWidth + 1
+                      : scroller.scrollHeight > window.innerHeight + 1;
+  }
+
+  window.addEventListener('keydown', function(event) {
+    if (!SCROLL_KEYS.has(event.key)) return;
+    if (event.defaultPrevented) return;
+    // Alt and Meta turn arrows into browser history navigation, and Ctrl is
+    // reserved for shortcuts, so none of them are scroll intent.
+    if (event.altKey || event.metaKey || event.ctrlKey) return;
+
+    const target = event.target;
+    if (isTextEntryTarget(target)) return;
+
+    // Anything that can still absorb the scroll gets to keep it.
+    const horizontal = HORIZONTAL_KEYS.has(event.key);
+    if (rootCanScroll(horizontal)) return;
+    if (hasScrollableAncestor(target, horizontal)) return;
+
+    event.preventDefault();
+  }, {capture: true, passive: false});
+})();</script><script data-bard-client-injected="true">(function() {
+  // Ensure this script is executed only once
+  if (window.firebaseAuthBridgeScriptLoaded) {
+    return;
+  }
+  window.firebaseAuthBridgeScriptLoaded = true;
+
+  let nextTokenPromiseId = 0;
+
+  // Stores { resolve, reject } for ongoing token requests
+  const pendingTokenPromises = {};
+
+  // Listen for messages from the Host Application
+  window.addEventListener('message', function(event) {
+
+    const messageData = event.data;
+
+  if (messageData && messageData.type === 'RESOLVE_NEW_FIREBASE_TOKEN') {
+      const { success, token, error, promiseId } = messageData ?? {};
+      if (pendingTokenPromises[promiseId]) {
+        if (success) {
+          pendingTokenPromises[promiseId].resolve(token);
+        } else {
+          pendingTokenPromises[promiseId].reject(new Error(error || 'Token refresh failed from host.'));
+        }
+        delete pendingTokenPromises[promiseId];
+      }
+    }
+  });
+
+  // Expose a function for the Generated App to request a new Firebase token
+  window.requestNewFirebaseToken = function() {
+    const currentPromiseId = nextTokenPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingTokenPromises[currentPromiseId] = { resolve, reject };
+    });
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({
+        type: 'REQUEST_NEW_FIREBASE_TOKEN',
+        promiseId: currentPromiseId
+      }, '*');
+    } else {
+      pendingTokenPromises[currentPromiseId].reject(new Error('No parent window to request token from.'));
+      delete pendingTokenPromises[currentPromiseId];
+    }
+    return promise;
+  };
+})();</script><script data-bard-client-injected="true">
+let realOriginalGetUserMedia = null;
+if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+  realOriginalGetUserMedia = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+}
+
+(function() {
+  if (navigator.mediaDevices && navigator.mediaDevices.__proto__) {
+    try {
+      Object.defineProperty(navigator.mediaDevices.__proto__, 'getUserMedia', {
+        get: function() {
+          return undefined; // Or throw an error
+        },
+        configurable: false
+      });
+    } catch (error) {
+      console.error("Error defining prototype getter:", error);
+    }
+  }
+})();
+
+(function() {
+  const pendingMediaResolvers = {};
+  let nextMediaPromiseId = 0;
+
+  function requestMediaPermissions(constraints) {
+    const mediaPromiseId = nextMediaPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingMediaResolvers[mediaPromiseId] = (granted) => {
+        delete pendingMediaResolvers[mediaPromiseId];
+        resolve(granted);
+      };
+    });
+
+    window.parent.postMessage({
+      type: 'requestMediaPermission',
+      constraints: constraints,
+      promiseId: mediaPromiseId,
+    }, '*');
+
+    return promise;
+  }
+
+  let originalGetUserMedia = realOriginalGetUserMedia;
+
+  function interceptGetUserMedia() {
+    if (navigator.mediaDevices) {
+      Object.defineProperty(navigator.mediaDevices, 'getUserMedia', {
+        value: function(constraints) {
+          return requestMediaPermissions(constraints).then((granted) => {
+            if (granted) {
+              if (originalGetUserMedia) {
+                return originalGetUserMedia(constraints);
+              } else {
+                throw new Error("Original getUserMedia not available.");
+              }
+            } else {
+              throw new DOMException('Permission denied', 'NotAllowedError');
+            }
+          });
+        },
+        writable: false,
+        configurable: false
+      });
+    }
+  }
+
+  interceptGetUserMedia();
+
+  const observer = new MutationObserver(function(mutationsList, observer) {
+    for (const mutation of mutationsList) {
+      if (mutation.type === 'reconfigured' && mutation.name === 'getUserMedia' && mutation.object === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'attributes' && mutation.attributeName === 'getUserMedia' && mutation.target === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'childList' && mutation.addedNodes) {
+        mutation.addedNodes.forEach(node => {
+          if (node === navigator.mediaDevices) {
+            interceptGetUserMedia();
+          }
+        });
+      }
+    }
+  });
+
+  function interceptSpeechRecognition() {
+    if (!window.SpeechRecognition && !window.webkitSpeechRecognition) {
+      return;
+    }
+
+    const OriginalSpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    const SpeechRecognitionWrapper = function(...args) {
+      const recognizer = new OriginalSpeechRecognition(...args);
+      const originalStart = recognizer.start.bind(recognizer);
+
+      recognizer.start = function() {
+        requestMediaPermissions({ audio: true }).then(granted => {
+          if (granted) {
+            originalStart();
+          } else {
+            const errorEvent = new SpeechRecognitionErrorEvent('error');
+            errorEvent.error = 'not-allowed'; // This is the standard error for permission denial.
+            recognizer.dispatchEvent(errorEvent);
+          }
+        });
+      };
+
+      return recognizer;
+    };
+
+    SpeechRecognitionWrapper.prototype = OriginalSpeechRecognition.prototype;
+    SpeechRecognitionWrapper.prototype.constructor = SpeechRecognitionWrapper;
+
+    if (window.SpeechRecognition) {
+      window.SpeechRecognition = SpeechRecognitionWrapper;
+    }
+    if (window.webkitSpeechRecognition) {
+      window.webkitSpeechRecognition = SpeechRecognitionWrapper;
+    }
+  }
+
+  interceptSpeechRecognition();
+
+  window.addEventListener('message', function(event) {
+    if (event.data) {
+      if (event.data.type === 'resolveMediaPermission') {
+        const { promiseId, granted } = event.data;
+        if (pendingMediaResolvers[promiseId]) {
+          pendingMediaResolvers[promiseId](granted);
+        }
+      }
+    }
+  });
+
+})();</script><script ws-interception-config="{&quot;parentOrigin&quot;:&quot;https://gemini.google.com&quot;,&quot;proxiedDomains&quot;:[]}" data-bard-client-injected="true">(function(){'use strict';var u=typeof Object.defineProperties=="function"?Object.defineProperty:function(b,d,e){if(b==Array.prototype||b==Object.prototype)return b;b[d]=e.value;return b};function v(b){b=["object"==typeof globalThis&&globalThis,b,"object"==typeof window&&window,"object"==typeof self&&self,"object"==typeof global&&global];for(var d=0;d<b.length;++d){var e=b[d];if(e&&e.Math==Math)return e}throw Error("Cannot find global object");}var w=v(this);
+function y(b,d){if(d)a:{var e=w;b=b.split(".");for(var h=0;h<b.length-1;h++){var k=b[h];if(!(k in e))break a;e=e[k]}b=b[b.length-1];h=e[b];d=d(h);d!=h&&d!=null&&u(e,b,{configurable:!0,writable:!0,value:d})}}function z(b){function d(h){return b.next(h)}function e(h){return b.throw(h)}return new Promise(function(h,k){function m(n){n.done?h(n.value):Promise.resolve(n.value).then(d,e).then(m,k)}m(b.next())})}y("globalThis",function(b){return b||w});/*
+
+ Copyright The Closure Library Authors.
+ SPDX-License-Identifier: Apache-2.0
+*/
+function A(b,d){function e(){}e.prototype=d.prototype;b.i=d.prototype;b.prototype=new e;b.prototype.constructor=b;b.h=function(h,k,m){for(var n=Array(arguments.length-2),p=2;p<arguments.length;p++)n[p-2]=arguments[p];return d.prototype[k].apply(h,n)}};function B(b,d,e="*"){function h(a){if(typeof a==="string")return F.encode(a).buffer;if(a instanceof ArrayBuffer)return a.slice(0);if(ArrayBuffer.isView(a))return a.buffer.slice(a.byteOffset,a.byteOffset+a.byteLength);throw Error("Invalid data type");}function k(a){a=h(a);var f={type:"send",data:new Uint8Array(a)},g;(g=r)==null||g.postMessage(f,[a])}function m(){if(!r)throw Error("Data port not captured yet.");r.onmessage=a=>{if(a.data.type==="message"){a=new MessageEvent("message",{data:G.decode(a.data.data)});
+let f;(f=c.onmessage)==null||f.call(c,a);c.dispatchEvent(a)}}}function n(){if(!t)throw Error("Control port not captured yet.");t.onmessage=a=>{switch(a.data.type){case "open":l=1;var f=new Event("open"),g;(g=c.onopen)==null||g.call(c,f);c.dispatchEvent(f);q.forEach(H=>{k(H)});q=[];break;case "close":g=a.data;l=3;g=new CloseEvent("close",{code:g.code,reason:g.reason,wasClean:g.wasClean});(f=c.onclose)==null||f.call(c,g);c.dispatchEvent(g);break;case "error":l=3;f=new Event("error");let x;(x=c.onerror)==
+null||x.call(c,f);c.dispatchEvent(f)}}}function p(a){return z(function*(){var f=new MessageChannel;t=f.port1;var g=new MessageChannel;r=g.port1;n();m();window.parent.postMessage({type:"websocket_open",portOrdering:["control","data"],url:b,protocols:a||[],connectionId:I},e,[f.port2,g.port2])}())}var c=Reflect.construct(EventTarget,[],new.target);c.CONNECTING=0;c.OPEN=1;c.CLOSING=2;c.CLOSED=3;c.url=b;c.binaryType="arraybuffer";c.protocol="";c.extensions="";var l=0,t=null,r=null,q=[],F=new TextEncoder,
+G=new TextDecoder;c.onopen=null;c.onmessage=null;c.onclose=null;c.onerror=null;Object.defineProperty(c,"readyState",{get:()=>l,enumerable:!0,configurable:!0});Object.defineProperty(c,"bufferedAmount",{get:()=>{var a=0;q.forEach(f=>{a+=typeof f==="string"?f.length:f.byteLength});return a},enumerable:!0,configurable:!0});var I=function(){var a;return((a=globalThis.crypto)==null?0:a.randomUUID)?globalThis.crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,f=>{var g=Math.random()*
+16|0;return(f==="x"?g:g&3|8).toString(16)})}();c.send=a=>{if(l===1)a instanceof Blob?a.arrayBuffer().then(f=>{k(f)}):k(a);else if(l===0)if(typeof a==="string")q.push(a);else if(a instanceof ArrayBuffer||ArrayBuffer.isView(a))q.push(h(a));else throw Error("Sending Blob is not supported before the connection is open.");else console.debug("WebSocket send called in CLOSING or CLOSED state; ignored.")};c.close=(a=1E3,f="")=>{if(l!==2&&l!==3){l=2;a={type:"close",code:a,reason:f,wasClean:a===1E3};var g;
+(g=t)==null||g.postMessage(a)}};Promise.resolve().then(()=>p(d));return c}A(B,EventTarget);var C=document.currentScript,D=C==null?void 0:C.getAttribute("ws-interception-config");if(!D)throw Error("WebSocket Interceptor: Missing ws-interception-config attribute in the script tag.");var E=JSON.parse(D);if(!E.parentOrigin||typeof E.parentOrigin!=="string")throw Error("WebSocket Interceptor: Invalid parentOrigin in ws-interception-config");
+(function(b){var d=Object.getOwnPropertyDescriptor(window,"WebSocket");if(!d||d.writable||d.configurable)d=Object.assign(function(e,h){try{let k=(new URL(e)).hostname;if(b.proxiedDomains.some(m=>k===m||k.endsWith(`.${m}`)))return new B(e,h,b.parentOrigin)}catch(k){throw window.parent.postMessage({type:"websocket_blocked",url:e,reason:"blocked_invalid_url"},b.parentOrigin),new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");}window.parent.postMessage({type:"websocket_blocked",
+url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");},{CONNECTING:0,OPEN:1,CLOSING:2,CLOSED:3}),Object.defineProperty(window,"WebSocket",{value:d,writable:!1,configurable:!1})})({proxiedDomains:E.proxiedDomains||[],parentOrigin:E.parentOrigin});}).call(this);
+</script><script data-bard-client-injected="true">((function(modelInformation) {
+  const originalFetch = window.fetch;
+  // TODO: b/421908508 - Move these out of the script and match all generative AI model calls.
+  let googleLlmBaseApiUrls = [
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':streamGenerateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageEditModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageTransformModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.ttsModelName + ':generateContent',
+  ];
+  modelInformation.deprecatedTextModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+    );
+  });
+  modelInformation.deprecatedImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predict',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predictLongRunning',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedGenerateImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedImageTransformModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+
+  const pendingFetchResolvers = {};
+  let nextPromiseId = 0;
+
+  function handleStringInput(input, optionsArgument) {
+    const actualUrl = input;
+    const fetchCallArgs = [actualUrl, optionsArgument];
+    const effectiveOptions = optionsArgument || {};
+    const bodyForApiKeyCheck = effectiveOptions.body;
+    const bodyForPostMessage = effectiveOptions.body;
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  function handleRequestInput(input, optionsArgument) {
+    const actualUrl = input.url;
+    const fetchCallArgs = [input, optionsArgument];
+    const effectiveOptions = { method: input.method, headers: new Headers(input.headers) };
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (optionsArgument) {
+      if (optionsArgument.method) effectiveOptions.method = optionsArgument.method;
+      if (optionsArgument.headers) effectiveOptions.headers = new Headers(optionsArgument.headers);
+      if ('body' in optionsArgument) {
+        bodyForApiKeyCheck = optionsArgument.body;
+        bodyForPostMessage = optionsArgument.body;
+      } else {
+        bodyForApiKeyCheck = undefined;
+        bodyForPostMessage = input.body;
+      }
+    } else {
+      bodyForApiKeyCheck = undefined;
+      bodyForPostMessage = input.body;
+    }
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  window.fetch = function(input, optionsArgument) {
+    let actualUrl;
+    let fetchCallArgs;
+    let effectiveOptions = {};
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (typeof input === 'string') {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleStringInput(input, optionsArgument));
+    } else if (input instanceof Request) {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleRequestInput(input, optionsArgument));
+    } else {
+      return originalFetch.apply(window, [input, optionsArgument]);
+    }
+
+    effectiveOptions.method = effectiveOptions.method || 'GET';
+    if (!effectiveOptions.headers) {
+      effectiveOptions.headers = new Headers();
+    }
+
+
+    if (typeof actualUrl === 'string' && googleLlmBaseApiUrls.some((url) => actualUrl.startsWith(url))) {
+      let apiKeyIsNull = true;
+
+      const regex = new RegExp("models/([^:]+)");
+      const modelNameMatch = actualUrl.match(regex);
+      const modelName = modelNameMatch ? modelNameMatch[1] : 'unspecified';
+
+
+      try {
+        const urlObject = new URL(actualUrl);  // Use URL object for robust parsing
+        const apiKeyParam = urlObject.searchParams.get('key');
+        if (apiKeyParam) {
+          apiKeyIsNull = false;
+        }
+      } catch (e) {
+        // Continue checks even if URL parsing fails
+      }
+
+      if (apiKeyIsNull && effectiveOptions.headers) {
+        const h = new Headers(effectiveOptions.headers);
+        const apiKeyHeaderValue = h.get('X-API-Key') || h.get('x-api-key');
+        if (apiKeyHeaderValue) {
+          apiKeyIsNull = false;
+          return originalFetch.apply(window, fetchCallArgs);
+        }
+      }
+
+      if (apiKeyIsNull && effectiveOptions.method && ['POST', 'PUT', 'PATCH'].includes(effectiveOptions.method.toUpperCase()) && typeof bodyForApiKeyCheck === 'string') {
+        try {
+          const bodyData = JSON.parse(bodyForApiKeyCheck);
+          if (bodyData && bodyData.apiKey) {
+            apiKeyIsNull = false;
+            return originalFetch.apply(window, fetchCallArgs);
+          }
+        } catch (e) {
+          // Ignore JSON parsing errors
+        }
+      }
+
+      if(apiKeyIsNull) {
+        const promiseId = nextPromiseId++;
+        const promise = new Promise((resolve) => {
+          pendingFetchResolvers[promiseId] = (resolvedResponse) => {
+            delete pendingFetchResolvers[promiseId];
+            resolve(resolvedResponse);
+          };
+        });
+
+        let serializedBodyForPostMessage;
+        if (typeof bodyForPostMessage === 'string' || bodyForPostMessage == null) {
+            serializedBodyForPostMessage = bodyForPostMessage;
+        } else if (bodyForPostMessage instanceof ReadableStream) {
+            serializedBodyForPostMessage = null;
+        } else {
+            try {
+                serializedBodyForPostMessage = JSON.stringify(bodyForPostMessage);
+            } catch (e) {
+                serializedBodyForPostMessage = null;
+            }
+        }
+
+        const messageOptions = {
+            method: effectiveOptions.method,
+            headers: Object.fromEntries(new Headers(effectiveOptions.headers).entries()),
+            body: serializedBodyForPostMessage
+        };
+
+        window.parent.postMessage({
+          type: 'requestFetch',
+          url: actualUrl,
+          modelName: modelName,
+          options: messageOptions,
+          promiseId: promiseId,
+        }, '*');
+
+        return promise;
+      }
+      return originalFetch.apply(window, fetchCallArgs);
+    }
+    return originalFetch.apply(window, fetchCallArgs);
+  };
+
+  window.addEventListener('message', function(event) {
+    if (event.data && event.data.type === 'resolveFetch') {
+      const { promiseId, response } = event.data;
+      if (pendingFetchResolvers[promiseId]) {
+        try {
+          const reconstructedResponse = new Response(response.body, {
+            status: response.status,
+            statusText: response.statusText,
+            headers: new Headers(response.headers),
+          });
+          pendingFetchResolvers[promiseId](reconstructedResponse);
+        } catch (error) {
+          pendingFetchResolvers[promiseId](new Response(null, { status: 500, statusText: "Interceptor Response Reconstruction Error" }));
+        }
+      }
+    }
+  });
+
+}))({"textModelName":"gemini-3.5-flash-lite","imageModelName":"imagen-4.0-generate-001","imageEditModelName":"gemini-3.1-flash-image","imageTransformModelName":"gemini-3-pro-image","videoModelName":"veo-2.0-generate-001","ttsModelName":"gemini-2.5-flash-preview-tts","deprecatedTextModelNames":["gemini-2.0-flash","gemini-2.5-flash","gemini-2.5-flash-preview-04-17","gemini-2.5-flash-preview-05-20","gemini-2.5-flash-preview-09-2025","gemini-3-flash-preview","gemini-3.8-flash"],"deprecatedImageModelNames":["imagen-3.0-generate-001","imagen-3.0-generate-002"],"deprecatedGenerateImageModelNames":["gemini-2.5-flash-image-preview","gemini-2.5-flash-image","gemini-3.1-flash-image-preview"],"deprecatedImageTransformModelNames":["gemini-3-pro-image-preview-11-2025"]})</script><script data-bard-client-injected="true">(function() {
+  const OVERLAY_SELECTOR =
+    'dialog[open], [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [role="combobox"]';
+
+  function isVisibleOverlay(element) {
+    if (element.closest('[hidden], [aria-hidden="true"], [inert]')) {
+      return false;
+    }
+    if (window.getComputedStyle(element).visibility === 'hidden') {
+      return false;
+    }
+    for (let cur = element; cur; cur = cur.parentElement) {
+      if (window.getComputedStyle(cur).display === 'none') {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  function hasOpenOverlay() {
+    const candidates = document.querySelectorAll(OVERLAY_SELECTOR);
+    for (let i = 0; i < candidates.length; i++) {
+      if (isVisibleOverlay(candidates[i])) {
+        return true;
+      }
+    }
+    try {
+      if (document.querySelector('[popover]:popover-open')) {
+        return true;
+      }
+    } catch (e) {
+      // Ignore engines that do not support :popover-open.
+    }
+    return false;
+  }
+
+  function isNonEmptySearchInput(target) {
+    return (
+      Boolean(target) &&
+      target.tagName === 'INPUT' &&
+      typeof target.type === 'string' &&
+      target.type.toLowerCase() === 'search' &&
+      typeof target.value === 'string' &&
+      target.value.length > 0
+    );
+  }
+
+  function shouldIgnoreEscape(event) {
+    return (
+      event.key !== 'Escape' ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey ||
+      event.isComposing ||
+      event.repeat ||
+      event.keyCode === 229 ||
+      isNonEmptySearchInput(event.target)
+    );
+  }
+
+  let shouldIgnoreCaptureState = false;
+
+  window.addEventListener(
+    'keydown',
+    function(event) {
+      if (event.key === 'Escape') {
+        shouldIgnoreCaptureState =
+          hasOpenOverlay() || isNonEmptySearchInput(event.target);
+      }
+    },
+    {capture: true},
+  );
+
+  window.addEventListener('keydown', function(event) {
+    if (
+      shouldIgnoreEscape(event) ||
+      event.defaultPrevented ||
+      shouldIgnoreCaptureState
+    ) {
+      return;
+    }
+    const wasBlockedOnCapture = shouldIgnoreCaptureState;
+    queueMicrotask(function() {
+      if (event.defaultPrevented || wasBlockedOnCapture) {
+        return;
+      }
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({'type': 'escapeKey'}, '*');
+      }
+    });
+  });
+})();</script><script data-bard-client-injected="true">(function() {
+  function normalizeSlug(str) {
+    try {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^p{L}p{N}s_-]/gu, '')
+        .replace(/s+/g, '-');
+    } catch (e) {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9s_-]/g, '')
+        .replace(/s+/g, '-');
+    }
+  }
+
+  function findTargetElement(hash) {
+    if (!hash || hash === '#') {
+      return null;
+    }
+    const rawId = hash.startsWith('#') ? hash.slice(1) : hash;
+    let decodedId = rawId;
+    try {
+      decodedId = decodeURIComponent(rawId);
+    } catch (e) {
+      // Ignore URI malformed errors.
+    }
+
+    // 1. Direct ID match (raw and decoded).
+    let target = document.getElementById(rawId) || document.getElementById(decodedId);
+    if (target) {
+      return target;
+    }
+
+    // 2. Name attribute match (<a name="...">).
+    try {
+      if (typeof CSS !== 'undefined' && CSS.escape) {
+        target =
+          document.querySelector('[name="' + CSS.escape(rawId) + '"]') ||
+          document.querySelector('[name="' + CSS.escape(decodedId) + '"]');
+      } else {
+        const namedElements = document.getElementsByName(rawId);
+        if (namedElements && namedElements.length > 0) {
+          return namedElements[0];
+        }
+      }
+    } catch (e) {
+      // Ignore querySelector syntax errors.
+    }
+    if (target) {
+      return target;
+    }
+
+    // 3. Match heading text by slug (for Markdown TOCs where headings lack explicit IDs).
+    const targetSlug = normalizeSlug(decodedId);
+    if (targetSlug) {
+      for (const heading of document.querySelectorAll('h1, h2, h3, h4, h5, h6')) {
+        if (normalizeSlug(heading.textContent || '') === targetSlug) {
+          return heading;
+        }
+      }
+    }
+
+    return null;
+  }
+
+  document.addEventListener('click', function(event) {
+    const target = event.target;
+    const anchor = target && typeof target.closest === 'function' ? target.closest('a') : null;
+    if (!anchor) {
+      return;
+    }
+
+    const href = anchor.getAttribute('href');
+    if (
+      !href ||
+      href.trim().toLowerCase().startsWith('javascript:') ||
+      anchor.hasAttribute('download')
+    ) {
+      return;
+    }
+
+    // Check if the link is an in-page hash / anchor link.
+    if (href.startsWith('#')) {
+      event.preventDefault();
+      const targetElement = findTargetElement(href);
+      if (targetElement) {
+        targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+      }
+      return;
+    }
+
+    // Check if the URL has the same origin/pathname but with a hash.
+    try {
+      const url = new URL(anchor.href, window.location.href);
+      if (
+        url.hash &&
+        url.origin === window.location.origin &&
+        url.pathname === window.location.pathname
+      ) {
+        event.preventDefault();
+        const targetElement = findTargetElement(url.hash);
+        if (targetElement) {
+          targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+        }
+        return;
+      }
+    } catch (e) {
+      // Fall through if URL parsing fails.
+    }
+
+    // For all external or full navigation links, prevent iframe-level navigation
+    // (which breaks in AGSA WebView or sandboxed iframes) and ensure they open
+    // safely in a new tab/window.
+    if (anchor.target !== '_blank') {
+      event.preventDefault();
+      window.open(anchor.href, '_blank', 'noopener,noreferrer');
+    }
+  }, {capture: true});
+})();</script><script data-bard-client-injected="true">(function(){'use strict';function a(){window.parent.postMessage({type:"interaction"},"*")}window.addEventListener("click",a,{capture:!0,passive:!0});window.addEventListener("touchstart",a,{capture:!0,passive:!0});window.addEventListener("keydown",a,{capture:!0,passive:!0});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const originalConsoleLog = console.log;
+  const originalConsoleError = console.error;
+
+    /**
+   * Normalizes an error event or a promise rejection reason into a structured error object.
+   * @param {*} errorEventOrReason The error object or reason.
+   * @return {object} Structured error data { message, name, stack }.
+   */
+  function getErrorObject(errorEventOrReason) {
+    if (errorEventOrReason instanceof Error) {
+      return {
+        message: errorEventOrReason.message,
+        name: errorEventOrReason.name,
+        stack: errorEventOrReason.stack,
+      };
+    }
+    // Fallback for non-Error objects.
+    try {
+      return {
+        message: JSON.stringify(errorEventOrReason),
+        name: 'UnknownErrorType',
+        stack: null,
+      };
+    } catch (e) {
+      return {
+        message: String(errorEventOrReason),
+        name: 'UnknownErrorTypeNonStringifiable',
+        stack: null,
+      };
+    }
+  }
+
+  /**
+   * Converts an array of arguments (from log/error) into a single string.
+   * Handles Error objects specially to include their message and stack.
+   * @param {Array<*>} args - Arguments passed to console methods.
+   * @return {string} A string representation of the arguments.
+   */
+  function stringifyArgs(args) {
+    return args
+      .map((arg) => {
+        if (arg instanceof Error) {
+          const {message, stack} = arg;
+          return `Error: ${message}${stack ? ('\nStack: ' + stack) : ''}`;
+        }
+        if (typeof arg === 'object' && arg !== null) {
+          try {
+            return JSON.stringify(arg);
+          } catch (error) {
+            return '[Circular Object]';
+          }
+        } else {
+          return String(arg);
+        }
+      })
+      .join(' ');
+  }
+
+  console.log = function(...args) {
+    const logString = stringifyArgs(args);
+    window.parent.postMessage({ type: 'log', message: logString }, '*');
+    originalConsoleLog.apply(console, args);
+  };
+
+  console.error = function(...args) {
+    let errorData;
+    if (args.length > 0 && args[0] instanceof Error) {
+      const err = args[0];
+      // If the first arg is an Error, capture its details.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        ...getErrorObject(err),
+        rawArgsString: stringifyArgs(args.slice(1)),
+        timestamp: new Date().toISOString(),
+      };
+    } else {
+      // If not an Error object, treat all args as a general error message.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        message: stringifyArgs(args),
+        name: 'ConsoleLoggedError',
+        stack: null,
+        timestamp: new Date().toISOString(),
+      };
+    }
+    window.parent.postMessage(errorData, '*');
+    originalConsoleError.apply(console, args);
+  };
+
+  // Listen for global unhandled synchronous errors.
+  window.addEventListener('error', function(event) {
+    const errorDetails = event.error ? getErrorObject(event.error) : {
+      message: event.message,
+      name: 'GlobalError',
+      stack: null,
+      filename: event.filename,
+      lineno: event.lineno,
+      colno: event.colno,
+    };
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'global',
+      ...errorDetails,
+      message: errorDetails.message || event.message,
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+  // Listen for unhandled promise rejections (asynchronous errors).
+  window.addEventListener('unhandledrejection', function(event) {
+    const errorDetails = getErrorObject(event.reason);
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'unhandledrejection',
+      ...errorDetails,
+      message: errorDetails.message || 'Unhandled Promise Rejection',
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+})();</script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Morslingo - Learn Morse Code</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&amp;display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Nunito', sans-serif;
+            background-color: #f7f7f7;
+            color: #3c3c3c;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+        /* Duolingo 3D button styles */
+        .btn-duo {
+            transition: all 0.1s ease;
+            border-bottom-width: 4px;
+        }
+        .btn-duo:active:not(:disabled) {
+            transform: translateY(3px);
+            border-bottom-width: 1px;
+            margin-bottom: 3px;
+        }
+        .btn-green {
+            background-color: #58cc02;
+            border-color: #46a302;
+            color: white;
+        }
+        .btn-green:hover:not(:disabled) { background-color: #61e002; }
+        .btn-blue {
+            background-color: #1cb0f6;
+            border-color: #1899d6;
+            color: white;
+        }
+        .btn-blue:hover:not(:disabled) { background-color: #20bfff; }
+        .btn-red {
+            background-color: #ff4b4b;
+            border-color: #ea2b2b;
+            color: white;
+        }
+        .btn-gray {
+            background-color: #ffffff;
+            border-color: #e5e5e5;
+            border-width: 2px;
+            border-bottom-width: 4px;
+            color: #4b4b4b;
+        }
+        .btn-gray:hover:not(:disabled) { background-color: #f7f7f7; }
+        .btn-gray.selected {
+            background-color: #ddf4ff;
+            border-color: #84d8ff;
+            color: #1899d6;
+        }
+        .btn-locked {
+            background-color: #e5e5e5;
+            border-color: #cecece;
+            color: #afafaf;
+        }
+        .btn-gold {
+            background-color: #ffc800;
+            border-color: #e5a400;
+            color: #5c4300;
+        }
+        .tap-pad {
+            touch-action: manipulation;
+        }
+        .morse-pill {
+            font-family: 'Courier New', monospace;
+            letter-spacing: 0.15em;
+        }
+        /* Smooth slide-up feedback sheet */
+        .feedback-sheet {
+            transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .path-node {
+            position: relative;
+        }
+        .path-node::after {
+            content: '';
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            width: 8px;
+            height: 28px;
+            background-color: #e5e5e5;
+            transform: translateX(-50%);
+            z-index: 0;
+        }
+        .path-node.last::after {
+            display: none;
+        }
+        .path-node.completed::after {
+            background-color: #58cc02;
+        }
+        @keyframes pulse-ring {
+            0% { transform: scale(1); opacity: 0.7; }
+            100% { transform: scale(1.25); opacity: 0; }
+        }
+        .ring-active::before {
+            content: '';
+            position: absolute;
+            inset: -6px;
+            border-radius: 9999px;
+            border: 4px solid #58cc02;
+            animation: pulse-ring 1.5s infinite;
+        }
+        /* Profile Effects */
+        .fx-none { border: 2px solid #e5e5e5; }
+        .fx-gold { border: 3px solid #ffc800; box-shadow: 0 0 12px rgba(255, 200, 0, 0.7); }
+        .fx-fire { border: 3px solid #ff6b00; box-shadow: 0 0 14px rgba(255, 107, 0, 0.8); animation: fx-pulse 1.2s infinite alternate; }
+        .fx-neon { border: 3px solid #00f5ff; box-shadow: 0 0 14px rgba(0, 245, 255, 0.85); }
+        .fx-rainbow { border: 3px solid #ce82ff; box-shadow: 0 0 14px #ff4b4b, 0 0 20px #1cb0f6; }
+        @keyframes fx-pulse {
+            from { box-shadow: 0 0 8px rgba(255, 107, 0, 0.6); transform: scale(1); }
+            to { box-shadow: 0 0 18px rgba(255, 75, 0, 0.95); transform: scale(1.04); }
+        }
+    </style>
+<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.sticky{position:sticky}.inset-0{inset:0px}.bottom-0{bottom:0px}.left-0{left:0px}.right-0{right:0px}.right-4{right:1rem}.top-0{top:0px}.top-4{top:1rem}.z-20{z-index:20}.z-30{z-index:30}.z-40{z-index:40}.z-50{z-index:50}.z-10{z-index:10}.mx-auto{margin-left:auto;margin-right:auto}.my-2{margin-top:0.5rem;margin-bottom:0.5rem}.mb-1{margin-bottom:0.25rem}.mb-1\.5{margin-bottom:0.375rem}.mb-2{margin-bottom:0.5rem}.mb-3{margin-bottom:0.75rem}.mb-4{margin-bottom:1rem}.mb-5{margin-bottom:1.25rem}.mb-6{margin-bottom:1.5rem}.mb-8{margin-bottom:2rem}.mt-1{margin-top:0.25rem}.mt-1\.5{margin-top:0.375rem}.mt-2{margin-top:0.5rem}.mt-4{margin-top:1rem}.mt-0\.5{margin-top:0.125rem}.block{display:block}.inline-block{display:inline-block}.flex{display:flex}.grid{display:grid}.hidden{display:none}.h-10{height:2.5rem}.h-12{height:3rem}.h-14{height:3.5rem}.h-2\.5{height:0.625rem}.h-20{height:5rem}.h-4{height:1rem}.h-8{height:2rem}.h-full{height:100%}.h-9{height:2.25rem}.max-h-\[360px\]{max-height:360px}.max-h-\[85vh\]{max-height:85vh}.min-h-\[260px\]{min-height:260px}.min-h-screen{min-height:100vh}.w-10{width:2.5rem}.w-12{width:3rem}.w-14{width:3.5rem}.w-20{width:5rem}.w-8{width:2rem}.w-full{width:100%}.w-9{width:2.25rem}.min-w-0{min-width:0px}.min-w-\[48px\]{min-width:48px}.max-w-2xl{max-width:42rem}.max-w-3xl{max-width:48rem}.max-w-md{max-width:28rem}.max-w-sm{max-width:24rem}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}.grid-cols-1{grid-template-columns:repeat(1, minmax(0, 1fr))}.grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-center{align-items:center}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.justify-around{justify-content:space-around}.gap-1{gap:0.25rem}.gap-1\.5{gap:0.375rem}.gap-2{gap:0.5rem}.gap-2\.5{gap:0.625rem}.gap-3{gap:0.75rem}.gap-4{gap:1rem}.gap-7{gap:1.75rem}.space-y-3 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.75rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.75rem * var(--tw-space-y-reverse))}.overflow-hidden{overflow:hidden}.overflow-y-auto{overflow-y:auto}.truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.whitespace-nowrap{white-space:nowrap}.rounded-2xl{border-radius:1rem}.rounded-3xl{border-radius:1.5rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:0.5rem}.rounded-xl{border-radius:0.75rem}.border{border-width:1px}.border-2{border-width:2px}.border-b-2{border-bottom-width:2px}.border-b-4{border-bottom-width:4px}.border-t-2{border-top-width:2px}.border-\[\#1899d6\]{--tw-border-opacity:1;border-color:rgb(24 153 214 / var(--tw-border-opacity, 1))}.border-\[\#58cc02\]{--tw-border-opacity:1;border-color:rgb(88 204 2 / var(--tw-border-opacity, 1))}.border-\[\#ffc800\]{--tw-border-opacity:1;border-color:rgb(255 200 0 / var(--tw-border-opacity, 1))}.border-amber-200{--tw-border-opacity:1;border-color:rgb(253 230 138 / var(--tw-border-opacity, 1))}.border-amber-300{--tw-border-opacity:1;border-color:rgb(252 211 77 / var(--tw-border-opacity, 1))}.border-gray-100{--tw-border-opacity:1;border-color:rgb(243 244 246 / var(--tw-border-opacity, 1))}.border-gray-200{--tw-border-opacity:1;border-color:rgb(229 231 235 / var(--tw-border-opacity, 1))}.border-green-200{--tw-border-opacity:1;border-color:rgb(187 247 208 / var(--tw-border-opacity, 1))}.border-green-300{--tw-border-opacity:1;border-color:rgb(134 239 172 / var(--tw-border-opacity, 1))}.border-red-200{--tw-border-opacity:1;border-color:rgb(254 202 202 / var(--tw-border-opacity, 1))}.border-sky-200{--tw-border-opacity:1;border-color:rgb(186 230 253 / var(--tw-border-opacity, 1))}.border-\[\#1cb0f6\]{--tw-border-opacity:1;border-color:rgb(28 176 246 / var(--tw-border-opacity, 1))}.border-\[\#46a302\]{--tw-border-opacity:1;border-color:rgb(70 163 2 / var(--tw-border-opacity, 1))}.border-\[\#a55eea\]{--tw-border-opacity:1;border-color:rgb(165 94 234 / var(--tw-border-opacity, 1))}.border-\[\#e08200\]{--tw-border-opacity:1;border-color:rgb(224 130 0 / var(--tw-border-opacity, 1))}.border-\[\#ea2b2b\]{--tw-border-opacity:1;border-color:rgb(234 43 43 / var(--tw-border-opacity, 1))}.bg-\[\#1cb0f6\]{--tw-bg-opacity:1;background-color:rgb(28 176 246 / var(--tw-bg-opacity, 1))}.bg-\[\#58cc02\]{--tw-bg-opacity:1;background-color:rgb(88 204 2 / var(--tw-bg-opacity, 1))}.bg-\[\#ffc800\]{--tw-bg-opacity:1;background-color:rgb(255 200 0 / var(--tw-bg-opacity, 1))}.bg-amber-100{--tw-bg-opacity:1;background-color:rgb(254 243 199 / var(--tw-bg-opacity, 1))}.bg-amber-50{--tw-bg-opacity:1;background-color:rgb(255 251 235 / var(--tw-bg-opacity, 1))}.bg-black\/50{background-color:rgb(0 0 0 / 0.5)}.bg-gray-100{--tw-bg-opacity:1;background-color:rgb(243 244 246 / var(--tw-bg-opacity, 1))}.bg-gray-200{--tw-bg-opacity:1;background-color:rgb(229 231 235 / var(--tw-bg-opacity, 1))}.bg-gray-50{--tw-bg-opacity:1;background-color:rgb(249 250 251 / var(--tw-bg-opacity, 1))}.bg-green-100{--tw-bg-opacity:1;background-color:rgb(220 252 231 / var(--tw-bg-opacity, 1))}.bg-green-50{--tw-bg-opacity:1;background-color:rgb(240 253 244 / var(--tw-bg-opacity, 1))}.bg-purple-100{--tw-bg-opacity:1;background-color:rgb(243 232 255 / var(--tw-bg-opacity, 1))}.bg-red-50{--tw-bg-opacity:1;background-color:rgb(254 242 242 / var(--tw-bg-opacity, 1))}.bg-sky-50{--tw-bg-opacity:1;background-color:rgb(240 249 255 / var(--tw-bg-opacity, 1))}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.bg-yellow-50{--tw-bg-opacity:1;background-color:rgb(254 252 232 / var(--tw-bg-opacity, 1))}.bg-\[\#ce82ff\]{--tw-bg-opacity:1;background-color:rgb(206 130 255 / var(--tw-bg-opacity, 1))}.bg-\[\#ff4b4b\]{--tw-bg-opacity:1;background-color:rgb(255 75 75 / var(--tw-bg-opacity, 1))}.bg-\[\#ff9600\]{--tw-bg-opacity:1;background-color:rgb(255 150 0 / var(--tw-bg-opacity, 1))}.bg-white\/25{background-color:rgb(255 255 255 / 0.25)}.p-1{padding:0.25rem}.p-2{padding:0.5rem}.p-2\.5{padding:0.625rem}.p-3{padding:0.75rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.p-6{padding:1.5rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-3\.5{padding-left:0.875rem;padding-right:0.875rem}.px-4{padding-left:1rem;padding-right:1rem}.px-6{padding-left:1.5rem;padding-right:1.5rem}.px-8{padding-left:2rem;padding-right:2rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.py-3\.5{padding-top:0.875rem;padding-bottom:0.875rem}.py-4{padding-top:1rem;padding-bottom:1rem}.py-6{padding-top:1.5rem;padding-bottom:1.5rem}.pb-24{padding-bottom:6rem}.pb-3{padding-bottom:0.75rem}.pb-36{padding-bottom:9rem}.pl-1{padding-left:0.25rem}.pr-1{padding-right:0.25rem}.pr-2\.5{padding-right:0.625rem}.pr-8{padding-right:2rem}.pt-3{padding-top:0.75rem}.pt-5{padding-top:1.25rem}.text-center{text-align:center}.text-right{text-align:right}.text-2xl{font-size:1.5rem;line-height:2rem}.text-3xl{font-size:1.875rem;line-height:2.25rem}.text-4xl{font-size:2.25rem;line-height:2.5rem}.text-6xl{font-size:3.75rem;line-height:1}.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}.text-base{font-size:1rem;line-height:1.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:0.75rem;line-height:1rem}.font-black{font-weight:900}.font-bold{font-weight:700}.font-extrabold{font-weight:800}.uppercase{text-transform:uppercase}.leading-none{line-height:1}.tracking-tight{letter-spacing:-0.025em}.tracking-wider{letter-spacing:0.05em}.tracking-widest{letter-spacing:0.1em}.text-\[\#1cb0f6\]{--tw-text-opacity:1;color:rgb(28 176 246 / var(--tw-text-opacity, 1))}.text-\[\#3c3c3c\]{--tw-text-opacity:1;color:rgb(60 60 60 / var(--tw-text-opacity, 1))}.text-\[\#46a302\]{--tw-text-opacity:1;color:rgb(70 163 2 / var(--tw-text-opacity, 1))}.text-\[\#58cc02\]{--tw-text-opacity:1;color:rgb(88 204 2 / var(--tw-text-opacity, 1))}.text-\[\#5c4300\]{--tw-text-opacity:1;color:rgb(92 67 0 / var(--tw-text-opacity, 1))}.text-\[\#e5a400\]{--tw-text-opacity:1;color:rgb(229 164 0 / var(--tw-text-opacity, 1))}.text-\[\#ffc800\]{--tw-text-opacity:1;color:rgb(255 200 0 / var(--tw-text-opacity, 1))}.text-gray-400{--tw-text-opacity:1;color:rgb(156 163 175 / var(--tw-text-opacity, 1))}.text-gray-500{--tw-text-opacity:1;color:rgb(107 114 128 / var(--tw-text-opacity, 1))}.text-gray-600{--tw-text-opacity:1;color:rgb(75 85 99 / var(--tw-text-opacity, 1))}.text-gray-700{--tw-text-opacity:1;color:rgb(55 65 81 / var(--tw-text-opacity, 1))}.text-green-600{--tw-text-opacity:1;color:rgb(22 163 74 / var(--tw-text-opacity, 1))}.text-green-700{--tw-text-opacity:1;color:rgb(21 128 61 / var(--tw-text-opacity, 1))}.text-orange-500{--tw-text-opacity:1;color:rgb(249 115 22 / var(--tw-text-opacity, 1))}.text-purple-600{--tw-text-opacity:1;color:rgb(147 51 234 / var(--tw-text-opacity, 1))}.text-purple-700{--tw-text-opacity:1;color:rgb(126 34 206 / var(--tw-text-opacity, 1))}.text-red-500{--tw-text-opacity:1;color:rgb(239 68 68 / var(--tw-text-opacity, 1))}.text-red-600{--tw-text-opacity:1;color:rgb(220 38 38 / var(--tw-text-opacity, 1))}.text-sky-100{--tw-text-opacity:1;color:rgb(224 242 254 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.opacity-80{opacity:0.8}.opacity-90{opacity:0.9}.shadow-sm{--tw-shadow:0 1px 2px 0 rgb(0 0 0 / 0.05);--tw-shadow-colored:0 1px 2px 0 var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-xl{--tw-shadow:0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 20px 25px -5px var(--tw-shadow-color), 0 8px 10px -6px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-md{--tw-shadow:0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 4px 6px -1px var(--tw-shadow-color), 0 2px 4px -2px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.outline-none{outline:2px solid transparent;outline-offset:2px}.transition{transition-property:color, background-color, border-color, fill, stroke, opacity, box-shadow, transform, filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.duration-300{transition-duration:300ms}.hover\:bg-amber-100:hover{--tw-bg-opacity:1;background-color:rgb(254 243 199 / var(--tw-bg-opacity, 1))}.hover\:bg-gray-100:hover{--tw-bg-opacity:1;background-color:rgb(243 244 246 / var(--tw-bg-opacity, 1))}.hover\:bg-sky-100:hover{--tw-bg-opacity:1;background-color:rgb(224 242 254 / var(--tw-bg-opacity, 1))}.hover\:bg-sky-50:hover{--tw-bg-opacity:1;background-color:rgb(240 249 255 / var(--tw-bg-opacity, 1))}.hover\:text-\[\#1cb0f6\]:hover{--tw-text-opacity:1;color:rgb(28 176 246 / var(--tw-text-opacity, 1))}.hover\:text-gray-600:hover{--tw-text-opacity:1;color:rgb(75 85 99 / var(--tw-text-opacity, 1))}.hover\:opacity-100:hover{opacity:1}.focus\:border-\[\#1cb0f6\]:focus{--tw-border-opacity:1;border-color:rgb(28 176 246 / var(--tw-border-opacity, 1))}@media (min-width: 640px){.sm\:ml-auto{margin-left:auto}.sm\:inline{display:inline}.sm\:w-auto{width:auto}.sm\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.sm\:flex-row{flex-direction:row}.sm\:gap-4{gap:1rem}.sm\:p-5{padding:1.25rem}.sm\:text-base{font-size:1rem;line-height:1.5rem}.sm\:text-lg{font-size:1.125rem;line-height:1.75rem}}</style><script src="https://apis.google.com/js/api.js?onload=__iframefcb43820" type="text/javascript" charset="UTF-8" gapi_processed="true"></script></head>
+<body class="min-h-screen flex flex-col" data-__gcrweb-annotatedpagecontent-processed="B4A0783B544EB6A5B7347C237A6E633C">
+
+    <!-- Top Navigation Bar (Home View) -->
+    <header id="home-header" class="bg-white border-b-2 border-gray-200 sticky top-0 z-20 px-4 py-3">
+        <div class="max-w-3xl mx-auto flex items-center justify-between">
+            <div class="flex items-center gap-2">
+                <div class="w-10 h-10 bg-[#58cc02] rounded-xl flex items-center justify-center text-white font-black text-xl shadow-sm">
+                    .-
+                </div>
+                <span class="text-2xl font-black text-[#58cc02] tracking-tight hidden sm:inline">morslingo</span>
+            </div>
+            <div class="flex items-center gap-2.5 sm:gap-4 text-sm sm:text-base font-extrabold">
+                <div class="flex items-center gap-1 text-orange-500" title="Daily Streak">
+                    <span>🔥</span>
+                    <span id="stat-streak">1</span>
+                </div>
+                <div class="flex items-center gap-1 text-purple-600" title="Gems">
+                    <span>💠</span>
+                    <span id="stat-gems">100</span>
+                </div>
+                <div class="flex items-center gap-1 text-[#1cb0f6]" title="Total XP">
+                    <span>💎</span>
+                    <span id="stat-xp">0</span>
+                </div>
+                <button onclick="openShopModal()" class="p-2 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 transition text-base" title="Shop &amp; Crates">
+                    🎁
+                </button>
+                <button onclick="openChatModal()" class="p-2 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200 transition text-base" title="Community Chat">
+                    💬
+                </button>
+                <button onclick="copyAppCode(this)" class="p-2 rounded-xl bg-gray-50 hover:bg-gray-100 border border-gray-200 transition text-base" title="Copy Code">
+                    📋
+                </button>
+                <button onclick="toggleSound()" id="sound-toggle" class="p-2 rounded-xl hover:bg-gray-100 transition" title="Toggle Sound">🔊</button>
+                <button onclick="openAuthModal()" id="account-btn" class="flex items-center gap-1.5 rounded-full pr-2.5 pl-1 py-0.5 bg-gray-50 hover:bg-gray-100 border border-gray-200 transition">
+                    <span id="header-avatar" class="w-8 h-8 rounded-full flex items-center justify-center text-lg bg-white fx-none">🦉</span>
+                    <span id="account-btn-text" class="text-xs font-black text-gray-700 hidden sm:inline">Sign In</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- HOME VIEW: Learning Path -->
+    <main id="home-view" class="flex-1 max-w-3xl w-full mx-auto px-4 py-6 pb-24">
+        <!-- Rank & Daily Goal Dashboard (No Leaderboard, Just Personal Rank) -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+            <!-- Personal Rank Card -->
+            <div class="bg-white border-2 border-gray-200 rounded-2xl p-4 shadow-sm flex items-center gap-4">
+                <div id="rank-icon" class="w-14 h-14 rounded-2xl bg-amber-100 border-2 border-amber-300 flex items-center justify-center text-3xl shrink-0">
+                    🥉
+                </div>
+                <div class="flex-1 min-w-0">
+                    <div class="text-xs font-black uppercase tracking-wider text-gray-400">Your Rank</div>
+                    <div id="rank-name" class="text-lg font-black text-[#3c3c3c] truncate">Bronze Scout</div>
+                    <div class="w-full h-2.5 bg-gray-200 rounded-full overflow-hidden mt-1.5">
+                        <div id="rank-progress-bar" class="h-full bg-[#ffc800] rounded-full transition-all duration-300" style="width: 0%"></div>
+                    </div>
+                    <div id="rank-next-text" class="text-[11px] font-bold text-gray-500 mt-1">0 / 100 XP to Silver</div>
+                </div>
+            </div>
+
+            <!-- Daily Goal Card -->
+            <div class="bg-white border-2 border-gray-200 rounded-2xl p-4 shadow-sm flex items-center gap-4">
+                <div class="w-14 h-14 rounded-2xl bg-green-100 border-2 border-green-300 flex items-center justify-center text-3xl shrink-0">
+                    🎯
+                </div>
+                <div class="flex-1 min-w-0">
+                    <div class="flex items-center justify-between">
+                        <div class="text-xs font-black uppercase tracking-wider text-gray-400">Daily XP Goal</div>
+                        <span id="cloud-status-pill" class="text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-green-100 text-green-700">☁️ Cloud Ready</span>
+                    </div>
+                    <div id="daily-goal-text" class="text-lg font-black text-[#3c3c3c]">0 / 50 XP</div>
+                    <div class="w-full h-2.5 bg-gray-200 rounded-full overflow-hidden mt-1.5">
+                        <div id="daily-goal-bar" class="h-full bg-[#58cc02] rounded-full transition-all duration-300" style="width: 0%"></div>
+                    </div>
+                    <div id="daily-goal-sub" class="text-[11px] font-bold text-gray-500 mt-1">50 XP left for today's goal</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Practice Banner -->
+        <div class="bg-[#1cb0f6] rounded-2xl p-5 text-white mb-8 shadow-sm border-b-4 border-[#1899d6] flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div>
+                <h2 class="text-xl font-black">Practice Hub</h2>
+                <p class="text-sky-100 font-bold text-sm">50 rapid-fire questions spamming everything you've learned!</p>
+            </div>
+            <button onclick="startPractice()" id="btn-practice" class="btn-duo btn-gold font-black px-6 py-3 rounded-2xl text-sm uppercase tracking-wider whitespace-nowrap w-full sm:w-auto">
+                Start 50Q Practice
+            </button>
+        </div>
+
+        <!-- Learning Path Nodes -->
+        <div class="flex flex-col items-center gap-7" id="lesson-path"><div class="w-full max-w-md bg-[#58cc02] border-[#46a302] border-b-4 text-white rounded-2xl p-4 my-2 shadow-sm text-center relative">
+                    <span class="inline-block text-[10px] font-black uppercase tracking-widest bg-white/25 px-2.5 py-0.5 rounded-full mb-1">Easy • 110ms dit</span>
+                    <div class="text-xs font-black uppercase tracking-widest opacity-90">Stage 1: Beginner Letters</div>
+                    <div class="text-base sm:text-lg font-black">Short &amp; common letters (Easy • Slow Speed)</div>
+                </div><div class="path-node flex flex-col items-center  " style="transform: translateX(0px);"><button class="relative z-10 w-20 h-20 rounded-full btn-duo flex flex-col items-center justify-center font-black text-xl shadow-md btn-green ring-active" title="Start E &amp; T"><span>ET</span></button><div class="mt-2 text-center bg-white px-3 py-1 rounded-xl border border-gray-200 shadow-sm"><div class="text-xs font-black text-gray-700">E &amp; T</div></div></div><div class="path-node flex flex-col items-center  " style="transform: translateX(38px);"><button class="relative z-10 w-20 h-20 rounded-full btn-duo flex flex-col items-center justify-center font-black text-xl shadow-md btn-locked opacity-80 hover:opacity-100" title="Skip to I &amp; M"><span class="text-lg">🔓</span><span class="text-[10px] font-black leading-none mt-0.5">IM</span></button><div class="mt-2 text-center bg-white px-3 py-1 rounded-xl border border-gray-200 shadow-sm"><div class="text-xs font-black text-gray-700">I &amp; M</div></div></div><div class="path-node flex flex-col items-center  " style="transform: translateX(0px);"><button class="relative z-10 w-20 h-20 rounded-full btn-duo flex flex-col items-center justify-center font-black text-xl shadow-md btn-locked opacity-80 hover:opacity-100" title="Skip to A &amp; N"><span class="text-lg">🔓</span><span class="text-[10px] font-black leading-none mt-0.5">AN</span></button><div class="mt-2 text-center bg-white px-3 py-1 rounded-xl border border-gray-200 shadow-sm"><div class="text-xs font-black text-gray-700">A &amp; N</div></div></div><div class="path-node flex flex-col items-center  " style="transform: translateX(-38px);"><button class="relative z-10 w-20 h-20 rounded-full btn-duo flex flex-col items-center justify-center font-black text-xl shadow-md btn-locked opacity-80 hover:opacity-100" title="Skip to S &amp; O"><span class="text-lg">🔓</span><span class="text-[10px] font-black leading-none mt-0.5">SO</span></button><div class="mt-2 text-center bg-white px-3 py-1 rounded-xl border border-gray-200 shadow-sm"><div class="text-xs font-black text-gray-700">S &amp; O</div></div></div><div class="path-node flex flex-col items-center  " style="transform: translateX(0px);"><button class="relative z-10 w-20 h-20 rounded-full btn-duo flex flex-col items-center justify-center font-black text-xl shadow-md btn-locked opacity-80 hover:opacity-100" title="Skip to D &amp; U"><span class="text-lg">🔓</span><span class="text-[10px] font-black leading-none mt-0.5">DU</span></button><div class="mt-2 text-center bg-white px-3 py-1 rounded-xl border border-gray-200 shadow-sm"><div class="text-xs font-black text-gray-700">D &amp; U</div></div></div><div class="path-node flex flex-col items-center  " style="transform: translateX(38px);"><button class="relative z-10 w-20 h-20 rounded-full btn-duo flex flex-col items-center justify-center font-black text-xl shadow-md btn-locked opacity-80 hover:opacity-100" title="Skip to G &amp; W"><span class="text-lg">🔓</span><span class="text-[10px] font-black leading-none mt-0.5">GW</span></button><div class="mt-2 text-center bg-white px-3 py-1 rounded-xl border border-gray-200 shadow-sm"><div class="text-xs font-black text-gray-700">G &amp; W</div></div></div><div class="path-node flex flex-col items-center last mb-4 " style="transform: translateX(0px);"><button class="relative z-10 w-20 h-20 rounded-full btn-duo flex flex-col items-center justify-center font-black text-xl shadow-md btn-locked opacity-80 hover:opacity-100" title="Skip to K &amp; R"><span class="text-lg">🔓</span><span class="text-[10px] font-black leading-none mt-0.5">KR</span></button><div class="mt-2 text-center bg-white px-3 py-1 rounded-xl border border-gray-200 shadow-sm"><div class="text-xs font-black text-gray-700">K &amp; R</div></div></div><div class="w-full max-w-md bg-[#1cb0f6] border-[#1899d6] border-b-4 text-white rounded-2xl p-4 my-2 shadow-sm text-center relative">
+                    <span class="inline-block text-[10px] font-black uppercase tracking-widest bg-white/25 px-2.5 py-0.5 rounded-full mb-1">Medium • 90ms dit</span>
+                    <div class="text-xs font-black uppercase tracking-widest opacity-90">Stage 2: Intermediate Letters</div>
+                    <div class="text-base sm:text-lg font-black">Longer patterns &amp; rare letters (Medium)</div>
+                </div><div class="path-node flex flex-col items-center  " style="transform: translateX(0px);"><button class="relative z-10 w-20 h-20 rounded-full btn-duo flex flex-col items-center justify-center font-black text-xl shadow-md btn-locked opacity-80 hover:opacity-100" title="Skip to B &amp; V"><span class="text-lg">🔓</span><span class="text-[10px] font-black leading-none mt-0.5">BV</span></button><div class="mt-2 text-center bg-white px-3 py-1 rounded-xl border border-gray-200 shadow-sm"><div class="text-xs font-black text-gray-700">B &amp; V</div></div></div><div class="path-node flex flex-col items-center  " style="transform: translateX(38px);"><button class="relative z-10 w-20 h-20 rounded-full btn-duo flex flex-col items-center justify-center font-black text-xl shadow-md btn-locked opacity-80 hover:opacity-100" title="Skip to F &amp; L"><span class="text-lg">🔓</span><span class="text-[10px] font-black leading-none mt-0.5">FL</span></button><div class="mt-2 text-center bg-white px-3 py-1 rounded-xl border border-gray-200 shadow-sm"><div class="text-xs font-black text-gray-700">F &amp; L</div></div></div><div class="path-node flex flex-col items-center  " style="transform: translateX(0px);"><button class="relative z-10 w-20 h-20 rounded-full btn-duo flex flex-col items-center justify-center font-black text-xl shadow-md btn-locked opacity-80 hover:opacity-100" title="Skip to P &amp; X"><span class="text-lg">🔓</span><span class="text-[10px] font-black leading-none mt-0.5">PX</span></button><div class="mt-2 text-center bg-white px-3 py-1 rounded-xl border border-gray-200 shadow-sm"><div class="text-xs font-black text-gray-700">P &amp; X</div></div></div><div class="path-node flex flex-col items-center  " style="transform: translateX(-38px);"><button class="relative z-10 w-20 h-20 rounded-full btn-duo flex flex-col items-center justify-center font-black text-xl shadow-md btn-locked opacity-80 hover:opacity-100" title="Skip to Q &amp; Y"><span class="text-lg">🔓</span><span class="text-[10px] font-black leading-none mt-0.5">QY</span></button><div class="mt-2 text-center bg-white px-3 py-1 rounded-xl border border-gray-200 shadow-sm"><div class="text-xs font-black text-gray-700">Q &amp; Y</div></div></div><div class="path-node flex flex-col items-center  " style="transform: translateX(0px);"><button class="relative z-10 w-20 h-20 rounded-full btn-duo flex flex-col items-center justify-center font-black text-xl shadow-md btn-locked opacity-80 hover:opacity-100" title="Skip to H &amp; J"><span class="text-lg">🔓</span><span class="text-[10px] font-black leading-none mt-0.5">HJ</span></button><div class="mt-2 text-center bg-white px-3 py-1 rounded-xl border border-gray-200 shadow-sm"><div class="text-xs font-black text-gray-700">H &amp; J</div></div></div><div class="path-node flex flex-col items-center last mb-4 " style="transform: translateX(38px);"><button class="relative z-10 w-20 h-20 rounded-full btn-duo flex flex-col items-center justify-center font-black text-xl shadow-md btn-locked opacity-80 hover:opacity-100" title="Skip to C &amp; Z"><span class="text-lg">🔓</span><span class="text-[10px] font-black leading-none mt-0.5">CZ</span></button><div class="mt-2 text-center bg-white px-3 py-1 rounded-xl border border-gray-200 shadow-sm"><div class="text-xs font-black text-gray-700">C &amp; Z</div></div></div><div class="w-full max-w-md bg-[#ff9600] border-[#e08200] border-b-4 text-white rounded-2xl p-4 my-2 shadow-sm text-center relative">
+                    <span class="inline-block text-[10px] font-black uppercase tracking-widest bg-white/25 px-2.5 py-0.5 rounded-full mb-1">Hard • 75ms dit</span>
+                    <div class="text-xs font-black uppercase tracking-widest opacity-90">Stage 3: Numbers (0–9)</div>
+                    <div class="text-base sm:text-lg font-black">Five-signal digit patterns (Hard)</div>
+                </div><div class="path-node flex flex-col items-center  " style="transform: translateX(0px);"><button class="relative z-10 w-20 h-20 rounded-full btn-duo flex flex-col items-center justify-center font-black text-xl shadow-md btn-locked opacity-80 hover:opacity-100" title="Skip to 1 &amp; 9"><span class="text-lg">🔓</span><span class="text-[10px] font-black leading-none mt-0.5">19</span></button><div class="mt-2 text-center bg-white px-3 py-1 rounded-xl border border-gray-200 shadow-sm"><div class="text-xs font-black text-gray-700">1 &amp; 9</div></div></div><div class="path-node flex flex-col items-center  " style="transform: translateX(38px);"><button class="relative z-10 w-20 h-20 rounded-full btn-duo flex flex-col items-center justify-center font-black text-xl shadow-md btn-locked opacity-80 hover:opacity-100" title="Skip to 2 &amp; 8"><span class="text-lg">🔓</span><span class="text-[10px] font-black leading-none mt-0.5">28</span></button><div class="mt-2 text-center bg-white px-3 py-1 rounded-xl border border-gray-200 shadow-sm"><div class="text-xs font-black text-gray-700">2 &amp; 8</div></div></div><div class="path-node flex flex-col items-center  " style="transform: translateX(0px);"><button class="relative z-10 w-20 h-20 rounded-full btn-duo flex flex-col items-center justify-center font-black text-xl shadow-md btn-locked opacity-80 hover:opacity-100" title="Skip to 3 &amp; 7"><span class="text-lg">🔓</span><span class="text-[10px] font-black leading-none mt-0.5">37</span></button><div class="mt-2 text-center bg-white px-3 py-1 rounded-xl border border-gray-200 shadow-sm"><div class="text-xs font-black text-gray-700">3 &amp; 7</div></div></div><div class="path-node flex flex-col items-center  " style="transform: translateX(-38px);"><button class="relative z-10 w-20 h-20 rounded-full btn-duo flex flex-col items-center justify-center font-black text-xl shadow-md btn-locked opacity-80 hover:opacity-100" title="Skip to 4 &amp; 6"><span class="text-lg">🔓</span><span class="text-[10px] font-black leading-none mt-0.5">46</span></button><div class="mt-2 text-center bg-white px-3 py-1 rounded-xl border border-gray-200 shadow-sm"><div class="text-xs font-black text-gray-700">4 &amp; 6</div></div></div><div class="path-node flex flex-col items-center last mb-4 " style="transform: translateX(0px);"><button class="relative z-10 w-20 h-20 rounded-full btn-duo flex flex-col items-center justify-center font-black text-xl shadow-md btn-locked opacity-80 hover:opacity-100" title="Skip to 5 &amp; 0"><span class="text-lg">🔓</span><span class="text-[10px] font-black leading-none mt-0.5">50</span></button><div class="mt-2 text-center bg-white px-3 py-1 rounded-xl border border-gray-200 shadow-sm"><div class="text-xs font-black text-gray-700">5 &amp; 0</div></div></div><div class="w-full max-w-md bg-[#ce82ff] border-[#a55eea] border-b-4 text-white rounded-2xl p-4 my-2 shadow-sm text-center relative">
+                    <span class="inline-block text-[10px] font-black uppercase tracking-widest bg-white/25 px-2.5 py-0.5 rounded-full mb-1">Expert • 65ms dit</span>
+                    <div class="text-xs font-black uppercase tracking-widest opacity-90">Stage 4: Symbols &amp; Punctuation</div>
+                    <div class="text-base sm:text-lg font-black">Six-signal &amp; special characters (Expert)</div>
+                </div><div class="path-node flex flex-col items-center  " style="transform: translateX(0px);"><button class="relative z-10 w-20 h-20 rounded-full btn-duo flex flex-col items-center justify-center font-black text-xl shadow-md btn-locked opacity-80 hover:opacity-100" title="Skip to ( &amp; )"><span class="text-lg">🔓</span><span class="text-[10px] font-black leading-none mt-0.5">()</span></button><div class="mt-2 text-center bg-white px-3 py-1 rounded-xl border border-gray-200 shadow-sm"><div class="text-xs font-black text-gray-700">( &amp; )</div></div></div><div class="path-node flex flex-col items-center  " style="transform: translateX(38px);"><button class="relative z-10 w-20 h-20 rounded-full btn-duo flex flex-col items-center justify-center font-black text-xl shadow-md btn-locked opacity-80 hover:opacity-100" title="Skip to . &amp; ,"><span class="text-lg">🔓</span><span class="text-[10px] font-black leading-none mt-0.5">.,</span></button><div class="mt-2 text-center bg-white px-3 py-1 rounded-xl border border-gray-200 shadow-sm"><div class="text-xs font-black text-gray-700">. &amp; ,</div></div></div><div class="path-node flex flex-col items-center  " style="transform: translateX(0px);"><button class="relative z-10 w-20 h-20 rounded-full btn-duo flex flex-col items-center justify-center font-black text-xl shadow-md btn-locked opacity-80 hover:opacity-100" title="Skip to ? &amp; !"><span class="text-lg">🔓</span><span class="text-[10px] font-black leading-none mt-0.5">?!</span></button><div class="mt-2 text-center bg-white px-3 py-1 rounded-xl border border-gray-200 shadow-sm"><div class="text-xs font-black text-gray-700">? &amp; !</div></div></div><div class="path-node flex flex-col items-center  " style="transform: translateX(-38px);"><button class="relative z-10 w-20 h-20 rounded-full btn-duo flex flex-col items-center justify-center font-black text-xl shadow-md btn-locked opacity-80 hover:opacity-100" title="Skip to / &amp; -"><span class="text-lg">🔓</span><span class="text-[10px] font-black leading-none mt-0.5">/-</span></button><div class="mt-2 text-center bg-white px-3 py-1 rounded-xl border border-gray-200 shadow-sm"><div class="text-xs font-black text-gray-700">/ &amp; -</div></div></div><div class="path-node flex flex-col items-center  " style="transform: translateX(0px);"><button class="relative z-10 w-20 h-20 rounded-full btn-duo flex flex-col items-center justify-center font-black text-xl shadow-md btn-locked opacity-80 hover:opacity-100" title="Skip to &amp; &amp; :"><span class="text-lg">🔓</span><span class="text-[10px] font-black leading-none mt-0.5">&amp;:</span></button><div class="mt-2 text-center bg-white px-3 py-1 rounded-xl border border-gray-200 shadow-sm"><div class="text-xs font-black text-gray-700">&amp; &amp; :</div></div></div><div class="path-node flex flex-col items-center  " style="transform: translateX(38px);"><button class="relative z-10 w-20 h-20 rounded-full btn-duo flex flex-col items-center justify-center font-black text-xl shadow-md btn-locked opacity-80 hover:opacity-100" title="Skip to = &amp; +"><span class="text-lg">🔓</span><span class="text-[10px] font-black leading-none mt-0.5">=+</span></button><div class="mt-2 text-center bg-white px-3 py-1 rounded-xl border border-gray-200 shadow-sm"><div class="text-xs font-black text-gray-700">= &amp; +</div></div></div><div class="path-node flex flex-col items-center last mb-4 " style="transform: translateX(0px);"><button class="relative z-10 w-20 h-20 rounded-full btn-duo flex flex-col items-center justify-center font-black text-xl shadow-md btn-locked opacity-80 hover:opacity-100" title="Skip to @ &amp; '"><span class="text-lg">🔓</span><span class="text-[10px] font-black leading-none mt-0.5">@'</span></button><div class="mt-2 text-center bg-white px-3 py-1 rounded-xl border border-gray-200 shadow-sm"><div class="text-xs font-black text-gray-700">@ &amp; '</div></div></div><div class="w-full max-w-md bg-[#ff4b4b] border-[#ea2b2b] border-b-4 text-white rounded-2xl p-4 my-2 shadow-sm text-center relative">
+                    <span class="inline-block text-[10px] font-black uppercase tracking-widest bg-white/25 px-2.5 py-0.5 rounded-full mb-1">Master • 55ms dit</span>
+                    <div class="text-xs font-black uppercase tracking-widest opacity-90">Stage 5: Master Challenge</div>
+                    <div class="text-base sm:text-lg font-black">Full speed words &amp; mixed drills (Master)</div>
+                </div><div class="path-node flex flex-col items-center  " style="transform: translateX(0px);"><button class="relative z-10 w-20 h-20 rounded-full btn-duo flex flex-col items-center justify-center font-black text-xl shadow-md btn-locked opacity-80 hover:opacity-100" title="Skip to Speed Drill I"><span class="text-lg">🔓</span><span class="text-[10px] font-black leading-none mt-0.5">SO</span></button><div class="mt-2 text-center bg-white px-3 py-1 rounded-xl border border-gray-200 shadow-sm"><div class="text-xs font-black text-gray-700">Speed Drill I</div></div></div><div class="path-node flex flex-col items-center last mb-4 " style="transform: translateX(38px);"><button class="relative z-10 w-20 h-20 rounded-full btn-duo flex flex-col items-center justify-center font-black text-xl shadow-md btn-locked opacity-80 hover:opacity-100" title="Skip to Final Exam"><span class="text-lg">🔓</span><span class="text-[10px] font-black leading-none mt-0.5">0?</span></button><div class="mt-2 text-center bg-white px-3 py-1 rounded-xl border border-gray-200 shadow-sm"><div class="text-xs font-black text-gray-700">Final Exam</div></div></div></div>
+    </main>
+
+    <!-- LESSON / PRACTICE VIEW -->
+    <div id="lesson-view" class="hidden fixed inset-0 bg-white z-30 flex flex-col">
+        <!-- Progress Header -->
+        <div class="max-w-3xl w-full mx-auto px-4 pt-5 pb-3 flex items-center gap-4">
+            <button onclick="confirmExit()" class="text-gray-400 hover:text-gray-600 text-2xl font-black px-2">✕</button>
+            <div class="flex-1 h-4 bg-gray-200 rounded-full overflow-hidden">
+                <div id="progress-bar" class="h-full bg-[#58cc02] rounded-full transition-all duration-300" style="width: 0%"></div>
+            </div>
+            <div id="lesson-boost-badge" class="hidden text-xs font-black bg-purple-100 text-purple-700 px-2.5 py-1 rounded-full">2x XP</div>
+            <button id="btn-skip-lesson" onclick="skipCurrentLesson()" class="hidden text-xs font-black text-gray-500 hover:text-[#1cb0f6] bg-gray-100 hover:bg-sky-50 border border-gray-200 px-3 py-1.5 rounded-xl transition whitespace-nowrap">
+                Skip ⏭
+            </button>
+            <div id="progress-text" class="text-sm font-extrabold text-gray-500 min-w-[48px] text-right">1/16</div>
+        </div>
+
+        <!-- Question Stage -->
+        <div id="question-stage" class="flex-1 overflow-y-auto px-4 py-4 flex flex-col items-center justify-center max-w-2xl w-full mx-auto pb-36">
+            <!-- Dynamically rendered -->
+        </div>
+
+        <!-- Bottom Action Bar / Feedback Sheet -->
+        <div id="bottom-bar" class="fixed bottom-0 left-0 right-0 bg-white border-t-2 border-gray-200 p-4 sm:p-5 z-40">
+            <div class="max-w-2xl mx-auto flex items-center justify-between gap-4">
+                <div id="feedback-content" class="hidden flex items-center gap-3">
+                    <div id="feedback-icon" class="w-12 h-12 rounded-full flex items-center justify-center text-2xl font-black bg-white shadow-sm shrink-0"></div>
+                    <div>
+                        <div id="feedback-title" class="text-xl font-black"></div>
+                        <div id="feedback-sub" class="text-sm font-bold"></div>
+                    </div>
+                </div>
+                <button id="btn-check" onclick="handleMainAction()" class="btn-duo btn-green font-black text-base uppercase tracking-wider px-8 py-3.5 rounded-2xl w-full sm:w-auto sm:ml-auto">
+                    Check
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- EXIT CONFIRM MODAL -->
+    <div id="exit-modal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl p-6 max-w-sm w-full text-center shadow-xl">
+            <div class="text-4xl mb-2">🦉</div>
+            <h3 class="text-xl font-black mb-2">Wait, don't go!</h3>
+            <p class="text-gray-500 font-bold mb-6">You'll lose your progress for this session if you quit now.</p>
+            <div class="flex flex-col gap-3">
+                <button onclick="closeExitModal()" class="btn-duo btn-blue w-full py-3 rounded-2xl font-black uppercase">Keep Learning</button>
+                <button onclick="exitToHome()" class="btn-duo btn-gray w-full py-3 rounded-2xl font-black uppercase text-red-500">End Session</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- SUMMARY MODAL -->
+    <div id="summary-view" class="hidden fixed inset-0 bg-white z-50 flex flex-col items-center justify-center p-6 text-center">
+        <div class="text-6xl mb-4">🎉</div>
+        <h2 id="summary-title" class="text-3xl font-black text-[#ffc800] mb-2">Lesson Complete!</h2>
+        <p id="summary-sub" class="text-gray-500 font-bold mb-8">You're mastering Morse code one dit and dah at a time.</p>
+        <div class="grid grid-cols-2 gap-4 w-full max-w-sm mb-8">
+            <div class="border-2 border-[#ffc800] rounded-2xl p-4 bg-yellow-50">
+                <div class="text-xs font-black text-[#e5a400] uppercase mb-1">Total XP</div>
+                <div id="summary-xp" class="text-2xl font-black text-[#5c4300]">+20</div>
+            </div>
+            <div class="border-2 border-[#58cc02] rounded-2xl p-4 bg-green-50">
+                <div class="text-xs font-black text-[#46a302] uppercase mb-1">Accuracy</div>
+                <div id="summary-acc" class="text-2xl font-black text-[#46a302]">100%</div>
+            </div>
+        </div>
+        <button onclick="closeSummary()" class="btn-duo btn-green w-full max-w-sm py-4 rounded-2xl font-black uppercase text-lg">
+            Continue
+        </button>
+    </div>
+
+    <!-- ACCOUNT / CLOUD SAVE MODAL -->
+    <div id="auth-modal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl p-6 max-w-sm w-full shadow-xl relative">
+            <button onclick="closeAuthModal()" class="absolute top-4 right-4 text-gray-400 hover:text-gray-600 font-black text-xl px-2">✕</button>
+            
+            <!-- Logged Out View -->
+            <div id="auth-form-view">
+                <div class="text-center mb-5">
+                    <div class="text-4xl mb-2">☁️</div>
+                    <h3 id="auth-title" class="text-2xl font-black text-[#3c3c3c]">Sign In</h3>
+                    <p id="auth-sub" class="text-gray-500 font-bold text-sm">Save your Morslingo progress to the cloud.</p>
+                </div>
+
+                <div class="flex bg-gray-100 rounded-xl p-1 mb-4">
+                    <button onclick="setAuthMode('login')" id="tab-login" class="flex-1 py-2 rounded-lg font-black text-sm bg-white shadow-sm text-[#1cb0f6]">Sign In</button>
+                    <button onclick="setAuthMode('signup')" id="tab-signup" class="flex-1 py-2 rounded-lg font-black text-sm text-gray-500">Create Account</button>
+                </div>
+
+                <div id="auth-error" class="hidden bg-red-50 border-2 border-red-200 text-red-600 text-xs font-bold rounded-xl p-3 mb-3 text-center"></div>
+                <div id="auth-success" class="hidden bg-green-50 border-2 border-green-200 text-green-600 text-xs font-bold rounded-xl p-3 mb-3 text-center"></div>
+
+                <form onsubmit="handleAuthSubmit(event)" class="flex flex-col gap-3" __gcruniqueid="1">
+                    <div>
+                        <label class="block text-xs font-black text-gray-500 uppercase mb-1">Username</label>
+                        <input id="auth-username" type="text" required="" minlength="3" maxlength="20" pattern="[a-zA-Z0-9_]+" placeholder="e.g. morse_master" class="w-full border-2 border-gray-200 focus:border-[#1cb0f6] rounded-xl px-4 py-2.5 font-bold outline-none" __gcruniqueid="2">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-black text-gray-500 uppercase mb-1">Password</label>
+                        <input id="auth-password" type="password" required="" minlength="4" placeholder="••••••••" class="w-full border-2 border-gray-200 focus:border-[#1cb0f6] rounded-xl px-4 py-2.5 font-bold outline-none" __gcruniqueid="3">
+                    </div>
+                    <button id="auth-submit-btn" type="submit" class="btn-duo btn-green w-full py-3 rounded-2xl font-black uppercase mt-2">
+                        Sign In
+                    </button>
+                </form>
+            </div>
+
+            <!-- Logged In View -->
+            <div id="auth-profile-view" class="hidden text-center">
+                <div id="profile-avatar-preview" class="w-20 h-20 bg-white rounded-full flex items-center justify-center text-4xl font-black mx-auto mb-3 shadow-sm fx-none">🦉</div>
+                <h3 class="text-2xl font-black text-[#3c3c3c]" id="profile-username">username</h3>
+                <p id="profile-cloud-status" class="text-green-600 font-extrabold text-xs uppercase tracking-wider mb-3">☁️ Cloud Save Active</p>
+
+                <!-- Avatar Picker -->
+                <div class="mb-4">
+                    <div class="text-[11px] font-black uppercase text-gray-400 mb-1.5">Choose Profile Picture</div>
+                    <div id="avatar-picker" class="flex flex-wrap justify-center gap-2"><button onclick="selectAvatar('🦉')" class="w-9 h-9 rounded-full border-2 text-lg flex items-center justify-center border-[#1cb0f6] bg-sky-50">🦉</button><button onclick="selectAvatar('🐱')" class="w-9 h-9 rounded-full border-2 text-lg flex items-center justify-center border-gray-200 bg-white">🐱</button><button onclick="selectAvatar('🦊')" class="w-9 h-9 rounded-full border-2 text-lg flex items-center justify-center border-gray-200 bg-white">🦊</button><button onclick="selectAvatar('🚀')" class="w-9 h-9 rounded-full border-2 text-lg flex items-center justify-center border-gray-200 bg-white">🚀</button></div>
+                </div>
+                
+                <div class="bg-gray-50 border-2 border-gray-200 rounded-2xl p-3 mb-4 flex justify-around">
+                    <div>
+                        <div class="text-xs font-black text-gray-400 uppercase">XP</div>
+                        <div id="profile-xp" class="text-lg font-black text-[#1cb0f6]">0</div>
+                    </div>
+                    <div>
+                        <div class="text-xs font-black text-gray-400 uppercase">Gems</div>
+                        <div id="profile-gems" class="text-lg font-black text-purple-600">100</div>
+                    </div>
+                    <div>
+                        <div class="text-xs font-black text-gray-400 uppercase">Lessons</div>
+                        <div id="profile-lessons" class="text-lg font-black text-[#58cc02]">0</div>
+                    </div>
+                </div>
+
+                <div class="flex flex-col gap-2">
+                    <button onclick="saveState(true)" class="btn-duo btn-blue w-full py-3 rounded-2xl font-black uppercase text-sm">Sync Now</button>
+                    <button onclick="signOutAccount()" class="btn-duo btn-gray w-full py-3 rounded-2xl font-black uppercase text-sm text-red-500">Sign Out</button>
+                </div>
+
+                <!-- Built-in 100x Automated Save Test -->
+                <div class="mt-4 pt-3 border-t-2 border-gray-100">
+                    <button onclick="runSaveStressTest()" id="btn-stress-test" class="btn-duo btn-gray w-full py-2 rounded-xl font-black text-xs uppercase text-gray-600">
+                        Run 100x Auto-Save Test
+                    </button>
+                    <div id="stress-test-result" class="hidden text-[11px] font-black text-center mt-2"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SHOP & CRATES MODAL -->
+    <div id="shop-modal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl p-5 max-w-md w-full shadow-xl relative max-h-[85vh] flex flex-col">
+            <button onclick="closeShopModal()" class="absolute top-4 right-4 text-gray-400 hover:text-gray-600 font-black text-xl px-2">✕</button>
+            <div class="flex items-center justify-between mb-4 pr-8">
+                <h3 class="text-2xl font-black text-[#3c3c3c]">🎁 Shop &amp; Crates</h3>
+                <div class="bg-purple-100 text-purple-700 font-black px-3 py-1 rounded-full text-sm">💠 <span id="shop-gems">100</span></div>
+            </div>
+            <div id="shop-feedback" class="hidden mb-3 p-2.5 rounded-xl text-xs font-black text-center bg-green-50 text-green-700 border border-green-200"></div>
+            <div class="overflow-y-auto flex-1 space-y-3 pr-1" id="shop-items-list">
+                <!-- Populated by JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- COMMUNITY CHAT MODAL -->
+    <div id="chat-modal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl p-5 max-w-md w-full shadow-xl relative max-h-[85vh] flex flex-col">
+            <button onclick="closeChatModal()" class="absolute top-4 right-4 text-gray-400 hover:text-gray-600 font-black text-xl px-2">✕</button>
+            <div class="mb-3 pr-8">
+                <h3 class="text-2xl font-black text-[#3c3c3c]">💬 Community Chat</h3>
+                <p class="text-xs font-bold text-gray-400">Your profile picture &amp; equipped effect show up here!</p>
+            </div>
+            <div id="chat-messages" class="flex-1 overflow-y-auto bg-gray-50 border-2 border-gray-200 rounded-2xl p-3 space-y-3 min-h-[260px] max-h-[360px] mb-3">
+                <!-- Populated by JS -->
+            </div>
+            <form onsubmit="sendChatMessage(event)" class="flex gap-2" __gcruniqueid="4">
+                <input id="chat-input" type="text" maxlength="200" placeholder="Type a message or Morse code..." class="flex-1 border-2 border-gray-200 focus:border-[#1cb0f6] rounded-xl px-3.5 py-2.5 text-sm font-bold outline-none" __gcruniqueid="5">
+                <button type="submit" class="btn-duo btn-blue px-4 py-2.5 rounded-xl text-sm font-black uppercase">Send</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- CLOUD & FALLBACK STORAGE SCRIPT -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, getDoc, setDoc, collection, onSnapshot, addDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // --- PASTE YOUR FIREBASE CONFIG HERE FOR GOOGLE SITES ---
+        const FIREBASE_CONFIG = {
+            apiKey: "",
+            authDomain: "",
+            projectId: "",
+            storageBucket: "",
+            messagingSenderId: "",
+            appId: ""
+        };
+
+        let db = null;
+        let auth = null;
+        let fbUser = null;
+        let chatUnsub = null;
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'morslingo-default';
+        const AUTO_SAVE_KEY = 'morslingo_auto_state_v1';
+        const AUTO_ACCOUNTS_KEY = 'morslingo_auto_accounts_v1';
+        const AUTO_SESSION_KEY = 'morslingo_auto_session_v1';
+        window.cloudMode = 'auto_local';
+        window.cloudReady = true;
+        window.cloudStatus = 'ready';
+
+        function readLocalAccounts() {
+            try { return JSON.parse(localStorage.getItem(AUTO_ACCOUNTS_KEY) || '{}'); } catch (e) { return {}; }
+        }
+        function writeLocalAccounts(obj) {
+            try { localStorage.setItem(AUTO_ACCOUNTS_KEY, JSON.stringify(obj)); } catch (e) {}
+        }
+
+        async function initCloud() {
+            const envCfg = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
+            const cfg = (envCfg && envCfg.apiKey) ? envCfg : (FIREBASE_CONFIG.apiKey ? FIREBASE_CONFIG : null);
+            if (!cfg || !cfg.apiKey) {
+                window.cloudMode = 'auto_local';
+                window.cloudStatus = 'ready';
+                window.cloudReady = true;
+                if (typeof updateCloudPill === 'function') updateCloudPill();
+                return false;
+            }
+            try {
+                const app = initializeApp(cfg);
+                auth = getAuth(app);
+                db = getFirestore(app);
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+                fbUser = auth.currentUser;
+                window.cloudMode = 'firebase';
+                window.cloudReady = true;
+                window.cloudStatus = 'ready';
+                if (typeof updateCloudPill === 'function') updateCloudPill();
+                return true;
+            } catch (err) {
+                console.warn('Using local auto-save:', err);
+                window.cloudMode = 'auto_local';
+                window.cloudStatus = 'ready';
+                window.cloudReady = true;
+                if (typeof updateCloudPill === 'function') updateCloudPill();
+                return false;
+            }
+        }
+
+        async function hashPassword(pw) {
+            if (window.crypto && crypto.subtle) {
+                const enc = new TextEncoder().encode(pw + '_morslingo_salt');
+                const buf = await crypto.subtle.digest('SHA-256', enc);
+                return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+            }
+            let hash = 0;
+            const str = pw + '_morslingo_salt';
+            for (let i = 0; i < str.length; i++) {
+                hash = ((hash << 5) - hash) + str.charCodeAt(i);
+                hash |= 0;
+            }
+            return 'fb_' + Math.abs(hash).toString(16);
+        }
+
+        window.cloudAccountApi = {
+            saveGuest(currentState) {
+                try { localStorage.setItem(AUTO_SAVE_KEY, JSON.stringify(currentState)); } catch (e) {}
+            },
+            loadGuest() {
+                try {
+                    const raw = localStorage.getItem(AUTO_SAVE_KEY);
+                    return raw ? JSON.parse(raw) : null;
+                } catch (e) { return null; }
+            },
+            setActiveSession(username) {
+                try {
+                    if (username) localStorage.setItem(AUTO_SESSION_KEY, username);
+                    else localStorage.removeItem(AUTO_SESSION_KEY);
+                } catch (e) {}
+            },
+            getActiveSession() {
+                try {
+                    const u = localStorage.getItem(AUTO_SESSION_KEY);
+                    if (!u) return null;
+                    const accs = readLocalAccounts();
+                    return accs[u.trim().toLowerCase()] || null;
+                } catch (e) { return null; }
+            },
+            async signup(username, password, currentState) {
+                const cleanUser = username.trim().toLowerCase();
+                const pwHash = await hashPassword(password);
+                const payload = {
+                    username: username.trim(),
+                    passwordHash: pwHash,
+                    xp: currentState.xp || 0,
+                    streak: currentState.streak || 1,
+                    gems: currentState.gems ?? 100,
+                    avatar: currentState.avatar || '🦉',
+                    effect: currentState.effect || 'fx-none',
+                    ownedEffects: currentState.ownedEffects || ['fx-none'],
+                    ownedAvatars: currentState.ownedAvatars || ['🦉', '🐱', '🦊', '🚀'],
+                    xpBoostLessons: currentState.xpBoostLessons || 0,
+                    streakFreezes: currentState.streakFreezes || 0,
+                    soundPack: currentState.soundPack || 'classic',
+                    dailyXp: currentState.dailyXp || 0,
+                    soundOn: currentState.soundOn !== false,
+                    unlockedLesson: currentState.unlockedLesson || 0,
+                    completedLessons: currentState.completedLessons || [],
+                    updatedAt: Date.now()
+                };
+                if (db && fbUser) {
+                    const ref = doc(db, 'artifacts', appId, 'public', 'data', 'morslingo_accounts', cleanUser);
+                    const snap = await getDoc(ref);
+                    if (snap.exists()) throw new Error('That username is already taken.');
+                    await setDoc(ref, payload);
+                    return payload;
+                }
+                const accs = readLocalAccounts();
+                if (accs[cleanUser]) throw new Error('That username is already taken.');
+                accs[cleanUser] = payload;
+                writeLocalAccounts(accs);
+                return payload;
+            },
+            async login(username, password) {
+                const cleanUser = username.trim().toLowerCase();
+                const pwHash = await hashPassword(password);
+                if (db && fbUser) {
+                    const ref = doc(db, 'artifacts', appId, 'public', 'data', 'morslingo_accounts', cleanUser);
+                    const snap = await getDoc(ref);
+                    if (!snap.exists()) throw new Error('Account not found. Check your username.');
+                    const data = snap.data();
+                    if (data.passwordHash !== pwHash) throw new Error('Incorrect password.');
+                    return data;
+                }
+                const accs = readLocalAccounts();
+                const data = accs[cleanUser];
+                if (!data) throw new Error('Account not found. Check your username.');
+                if (data.passwordHash !== pwHash) throw new Error('Incorrect password.');
+                return data;
+            },
+            async save(username, currentState) {
+                const cleanUser = username.trim().toLowerCase();
+                const updateData = {
+                    xp: currentState.xp || 0,
+                    streak: currentState.streak || 1,
+                    gems: currentState.gems ?? 100,
+                    avatar: currentState.avatar || '🦉',
+                    effect: currentState.effect || 'fx-none',
+                    ownedEffects: currentState.ownedEffects || ['fx-none'],
+                    ownedAvatars: currentState.ownedAvatars || ['🦉', '🐱', '🦊', '🚀'],
+                    xpBoostLessons: currentState.xpBoostLessons || 0,
+                    streakFreezes: currentState.streakFreezes || 0,
+                    soundPack: currentState.soundPack || 'classic',
+                    dailyXp: currentState.dailyXp || 0,
+                    soundOn: currentState.soundOn !== false,
+                    unlockedLesson: currentState.unlockedLesson || 0,
+                    completedLessons: currentState.completedLessons || [],
+                    updatedAt: Date.now()
+                };
+                if (db && fbUser) {
+                    const ref = doc(db, 'artifacts', appId, 'public', 'data', 'morslingo_accounts', cleanUser);
+                    await setDoc(ref, updateData, { merge: true });
+                    return true;
+                }
+                const accs = readLocalAccounts();
+                if (accs[cleanUser]) {
+                    accs[cleanUser] = { ...accs[cleanUser], ...updateData };
+                    writeLocalAccounts(accs);
+                }
+                return true;
+            },
+            subscribeChat(onMessages) {
+                if (!db || !fbUser) {
+                    onMessages([{ username: 'MorslingoBot', avatar: '🦉', effect: 'fx-gold', text: '... --- ... Auto-save is active! Chat live when cloud is enabled.' }]);
+                    return;
+                }
+                if (chatUnsub) chatUnsub();
+                const colRef = collection(db, 'artifacts', appId, 'public', 'data', 'morslingo_chat');
+                chatUnsub = onSnapshot(colRef, (snap) => {
+                    const msgs = [];
+                    snap.forEach(d => msgs.push({ id: d.id, ...d.data() }));
+                    msgs.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+                    onMessages(msgs.slice(-40));
+                }, (err) => console.warn('Chat error:', err));
+            },
+            async sendMessage(msgObj) {
+                if (!db || !fbUser) return false;
+                const payload = { ...msgObj, createdAt: Date.now() };
+                const colRef = collection(db, 'artifacts', appId, 'public', 'data', 'morslingo_chat');
+                await addDoc(colRef, payload);
+                return true;
+            }
+        };
+
+        initCloud();
+    </script>
+
+    <script>
+        // --- 1. MORSE CODE DATA & CURRICULUM ---
+        const MORSE_MAP = {
+            'A': '.-',   'B': '-...', 'C': '-.-.', 'D': '-..',  'E': '.',
+            'F': '..-.', 'G': '--.',  'H': '....', 'I': '..',   'J': '.---',
+            'K': '-.-',  'L': '.-..', 'M': '--',   'N': '-.',   'O': '---',
+            'P': '.--.', 'Q': '--.-', 'R': '.-.',  'S': '...',  'T': '-',
+            'U': '..-',  'V': '...-', 'W': '.--',  'X': '-..-', 'Y': '-.--',
+            'Z': '--..',
+            // Numbers
+            '1': '.----', '2': '..---', '3': '...--', '4': '....-', '5': '.....',
+            '6': '-....', '7': '--...', '8': '---..', '9': '----.', '0': '-----',
+            // Symbols & Punctuation
+            '.': '.-.-.-', ',': '--..--', '?': '..--..', '!': '-.-.--',
+            '/': '-..-.',  '-': '-....-', '(': '-.--.',  ')': '-.--.-',
+            '&': '.-...',  ':': '---...', '=': '-...-',  '+': '.-.-.',
+            '@': '.--.-.', "'": '.----.'
+        };
+
+        const STAGES = [
+            { id: 1, title: 'Stage 1: Beginner Letters', desc: 'Short & common letters (Easy • Slow Speed)', color: 'bg-[#58cc02]', border: 'border-[#46a302]', dotMs: 110, badge: 'Easy' },
+            { id: 2, title: 'Stage 2: Intermediate Letters', desc: 'Longer patterns & rare letters (Medium)', color: 'bg-[#1cb0f6]', border: 'border-[#1899d6]', dotMs: 90, badge: 'Medium' },
+            { id: 3, title: 'Stage 3: Numbers (0–9)', desc: 'Five-signal digit patterns (Hard)', color: 'bg-[#ff9600]', border: 'border-[#e08200]', dotMs: 75, badge: 'Hard' },
+            { id: 4, title: 'Stage 4: Symbols & Punctuation', desc: 'Six-signal & special characters (Expert)', color: 'bg-[#ce82ff]', border: 'border-[#a55eea]', dotMs: 65, badge: 'Expert' },
+            { id: 5, title: 'Stage 5: Master Challenge', desc: 'Full speed words & mixed drills (Master)', color: 'bg-[#ff4b4b]', border: 'border-[#ea2b2b]', dotMs: 55, badge: 'Master' }
+        ];
+
+        // 27 lessons total across 5 difficulty stages, pairing opposite/mirrored Morse characters
+        const LESSONS = [
+            // Stage 1: Beginner Opposite Pairs (7 lessons)
+            { id: 0, stage: 1, letters: ['E', 'T'], title: 'E & T', desc: '. vs -' },
+            { id: 1, stage: 1, letters: ['I', 'M'], title: 'I & M', desc: '.. vs --' },
+            { id: 2, stage: 1, letters: ['A', 'N'], title: 'A & N', desc: '.- vs -.' },
+            { id: 3, stage: 1, letters: ['S', 'O'], title: 'S & O', desc: '... vs ---' },
+            { id: 4, stage: 1, letters: ['D', 'U'], title: 'D & U', desc: '-.. vs ..-' },
+            { id: 5, stage: 1, letters: ['G', 'W'], title: 'G & W', desc: '--. vs .--' },
+            { id: 6, stage: 1, letters: ['K', 'R'], title: 'K & R', desc: '-.- vs .-.' },
+            // Stage 2: Intermediate Opposite Pairs (6 lessons)
+            { id: 7, stage: 2, letters: ['B', 'V'], title: 'B & V', desc: '-... vs ...-' },
+            { id: 8, stage: 2, letters: ['F', 'L'], title: 'F & L', desc: '..-. vs .-..' },
+            { id: 9, stage: 2, letters: ['P', 'X'], title: 'P & X', desc: '.--. vs -..-' },
+            { id: 10, stage: 2, letters: ['Q', 'Y'], title: 'Q & Y', desc: '--.- vs -.--' },
+            { id: 11, stage: 2, letters: ['H', 'J'], title: 'H & J', desc: '.... vs .---' },
+            { id: 12, stage: 2, letters: ['C', 'Z'], title: 'C & Z', desc: '-.-. vs --..' },
+            // Stage 3: Number Opposite Pairs (5 lessons)
+            { id: 13, stage: 3, letters: ['1', '9'], title: '1 & 9', desc: '.---- vs ----.' },
+            { id: 14, stage: 3, letters: ['2', '8'], title: '2 & 8', desc: '..--- vs ---..' },
+            { id: 15, stage: 3, letters: ['3', '7'], title: '3 & 7', desc: '...-- vs --...' },
+            { id: 16, stage: 3, letters: ['4', '6'], title: '4 & 6', desc: '....- vs -....' },
+            { id: 17, stage: 3, letters: ['5', '0'], title: '5 & 0', desc: '..... vs -----' },
+            // Stage 4: Symbols & Punctuation (7 lessons)
+            { id: 18, stage: 4, letters: ['(', ')'], title: '( & )', desc: 'Open & Close' },
+            { id: 19, stage: 4, letters: ['.', ','], title: '. & ,', desc: 'Period & Comma' },
+            { id: 20, stage: 4, letters: ['?', '!'], title: '? & !', desc: 'Question & Exclamation' },
+            { id: 21, stage: 4, letters: ['/', '-'], title: '/ & -', desc: 'Slash & Hyphen' },
+            { id: 22, stage: 4, letters: ['&', ':'], title: '& & :', desc: 'Ampersand & Colon' },
+            { id: 23, stage: 4, letters: ['=', '+'], title: '= & +', desc: 'Equals & Plus' },
+            { id: 24, stage: 4, letters: ['@', "'"], title: "@ & '", desc: 'At & Apostrophe' },
+            // Stage 5: Master Challenge (2 boss lessons)
+            { id: 25, stage: 5, letters: ['S', 'O'], title: 'Speed Drill I', desc: 'Fast letters & words' },
+            { id: 26, stage: 5, letters: ['0', '?'], title: 'Final Exam', desc: 'Everything at master speed' }
+        ];
+
+        // Common words to unlock as user learns more letters
+        const WORD_BANK = [
+            'ET', 'TE', 'AT', 'IT', 'EAT', 'TEA', 'TIE', 'ATE',
+            'AM', 'AN', 'IN', 'MAN', 'MEN', 'TEN', 'NET', 'ANT', 'TAN', 'MAT', 'MINT',
+            'SOS', 'ON', 'NO', 'SO', 'TO', 'NOT', 'TON', 'SON', 'MOM', 'ONE', 'NONE',
+            'RAD', 'RED', 'ROD', 'DOT', 'ROT', 'ARM', 'ART', 'RAT', 'TAR', 'DAD', 'SAD',
+            'RUN', 'SUN', 'FUN', 'KIT', 'KID', 'INK', 'ASK', 'OUT', 'YOU', 'OUR', 'USE',
+            'GO', 'WIN', 'NOW', 'HOW', 'WHO', 'TWO', 'WORD', 'WORK', 'CODE', 'GOOD', 'TIME',
+            'HELLO', 'WORLD', 'MORSE', 'LEARN', 'SPEED', 'SOUND', 'SIGNAL', 'RADIO'
+        ];
+
+        // --- 2. STATE MANAGEMENT ---
+        const RANKS = [
+            { name: 'Bronze Scout', minXp: 0, icon: '🥉', bg: 'bg-amber-100 border-amber-300' },
+            { name: 'Silver Signal', minXp: 100, icon: '🥈', bg: 'bg-slate-100 border-slate-300' },
+            { name: 'Gold Operator', minXp: 250, icon: '🥇', bg: 'bg-yellow-100 border-yellow-300' },
+            { name: 'Sapphire Coder', minXp: 500, icon: '💎', bg: 'bg-sky-100 border-sky-300' },
+            { name: 'Ruby Telegraph', minXp: 900, icon: '❤️‍🔥', bg: 'bg-rose-100 border-rose-300' },
+            { name: 'Emerald Master', minXp: 1500, icon: '👑', bg: 'bg-emerald-100 border-emerald-300' },
+            { name: 'Morse Legend', minXp: 2500, icon: '⚡', bg: 'bg-purple-100 border-purple-300' }
+        ];
+        const DAILY_GOAL_XP = 50;
+
+        let state = {
+            xp: 0,
+            streak: 1,
+            gems: 100,
+            avatar: '🦉',
+            effect: 'fx-none',
+            ownedEffects: ['fx-none'],
+            ownedAvatars: ['🦉', '🐱', '🦊', '🚀'],
+            xpBoostLessons: 0,
+            streakFreezes: 0,
+            soundPack: 'classic',
+            dailyXp: 0,
+            soundOn: true,
+            unlockedLesson: 0,
+            completedLessons: []
+        };
+        let currentUser = null; // Logged-in username
+        let authMode = 'login';
+
+        function getRankInfo(xp) {
+            let current = RANKS[0];
+            let next = RANKS[1];
+            for (let i = 0; i < RANKS.length; i++) {
+                if (xp >= RANKS[i].minXp) {
+                    current = RANKS[i];
+                    next = RANKS[i + 1] || null;
+                }
+            }
+            const pct = next ? Math.min(100, Math.round(((xp - current.minXp) / (next.minXp - current.minXp)) * 100)) : 100;
+            return { current, next, pct };
+        }
+
+        function loadState() {
+            if (!currentUser && window.cloudAccountApi && window.cloudAccountApi.loadGuest) {
+                const saved = window.cloudAccountApi.loadGuest();
+                if (saved) state = { ...state, ...saved };
+            }
+            updateHeaderStats();
+        }
+
+        async function saveState(showNotice = false) {
+            updateHeaderStats();
+            if (window.cloudAccountApi && window.cloudAccountApi.saveGuest) {
+                window.cloudAccountApi.saveGuest(state);
+            }
+            if (currentUser && window.cloudAccountApi && window.cloudReady) {
+                try {
+                    await window.cloudAccountApi.save(currentUser, state);
+                    window.cloudStatus = 'synced';
+                    if (typeof updateCloudPill === 'function') updateCloudPill();
+                    if (showNotice) {
+                        const btn = document.querySelector('#auth-profile-view button');
+                        if (btn) {
+                            const oldText = btn.textContent;
+                            btn.textContent = 'Synced ✓';
+                            setTimeout(() => btn.textContent = oldText, 1500);
+                        }
+                    }
+                } catch (e) {
+                    console.warn('Auto-save failed:', e);
+                }
+            } else {
+                window.cloudStatus = 'synced';
+                if (typeof updateCloudPill === 'function') updateCloudPill();
+            }
+        }
+
+        function updateHeaderStats() {
+            document.getElementById('stat-xp').textContent = state.xp;
+            document.getElementById('stat-streak').textContent = state.streak;
+            const gemsEl = document.getElementById('stat-gems');
+            if (gemsEl) gemsEl.textContent = state.gems ?? 100;
+            const shopGems = document.getElementById('shop-gems');
+            if (shopGems) shopGems.textContent = state.gems ?? 100;
+            document.getElementById('sound-toggle').textContent = state.soundOn ? '🔊' : '🔇';
+
+            // Update Header & Profile Avatar + Effect
+            const hAv = document.getElementById('header-avatar');
+            if (hAv) {
+                hAv.textContent = state.avatar || '🦉';
+                hAv.className = `w-8 h-8 rounded-full flex items-center justify-center text-lg bg-white ${state.effect || 'fx-none'}`;
+            }
+            const pAv = document.getElementById('profile-avatar-preview');
+            if (pAv) {
+                pAv.textContent = state.avatar || '🦉';
+                pAv.className = `w-20 h-20 bg-white rounded-full flex items-center justify-center text-4xl font-black mx-auto mb-3 shadow-sm ${state.effect || 'fx-none'}`;
+            }
+            const boostBadge = document.getElementById('lesson-boost-badge');
+            if (boostBadge) {
+                boostBadge.classList.toggle('hidden', (state.xpBoostLessons || 0) <= 0);
+            }
+            const picker = document.getElementById('avatar-picker');
+            if (picker) {
+                picker.innerHTML = (state.ownedAvatars || ['🦉']).map(av =>
+                    `<button onclick="selectAvatar('${av}')" class="w-9 h-9 rounded-full border-2 text-lg flex items-center justify-center ${state.avatar === av ? 'border-[#1cb0f6] bg-sky-50' : 'border-gray-200 bg-white'}">${av}</button>`
+                ).join('');
+            }
+
+            // Update Daily Goal Card
+            const dText = document.getElementById('daily-goal-text');
+            const dBar = document.getElementById('daily-goal-bar');
+            const dSub = document.getElementById('daily-goal-sub');
+            if (dText && dBar && dSub) {
+                const goalPct = Math.min(100, Math.round((state.dailyXp / DAILY_GOAL_XP) * 100));
+                dText.textContent = `${state.dailyXp} / ${DAILY_GOAL_XP} XP`;
+                dBar.style.width = `${goalPct}%`;
+                dSub.textContent = state.dailyXp >= DAILY_GOAL_XP
+                    ? 'Daily goal crushed! Keep going 🔥'
+                    : `${DAILY_GOAL_XP - state.dailyXp} XP left for today's goal`;
+            }
+
+            const accBtnText = document.getElementById('account-btn-text');
+            if (accBtnText) {
+                accBtnText.textContent = currentUser ? currentUser : 'Sign In';
+            }
+            const profXp = document.getElementById('profile-xp');
+            const profGems = document.getElementById('profile-gems');
+            const profLessons = document.getElementById('profile-lessons');
+            if (profXp) profXp.textContent = state.xp;
+            if (profGems) profGems.textContent = state.gems ?? 100;
+            if (profLessons) profLessons.textContent = state.completedLessons.length;
+        }
+
+        function selectAvatar(av) {
+            state.avatar = av;
+            saveState();
+        }
+
+        // --- SHOP & CRATES ---
+        const SHOP_ITEMS = [
+            { id: 'crate', icon: '🎁', name: 'Mystery Crate', desc: 'Open for random Gems, XP Boost, or rare Effect!', price: 50, type: 'crate' },
+            { id: 'xp_boost', icon: '⚡', name: '2x XP Boost', desc: 'Double XP for your next 3 lessons/drills.', price: 60, type: 'boost' },
+            { id: 'streak_freeze', icon: '🧊', name: 'Streak Freeze', desc: 'Protects your daily streak if you miss a day.', price: 80, type: 'freeze' },
+            { id: 'sound_pack', icon: '🎹', name: 'Cyber Synth Tone', desc: 'Unlocks a sharper futuristic Morse sound pack.', price: 70, type: 'sound' },
+            { id: 'avatar_pack', icon: '🦁', name: 'VIP Avatar Pack', desc: 'Unlocks 🦁, 🤖, ⚡, and 👑 profile pictures.', price: 90, type: 'avatars' },
+            { id: 'fx-gold', icon: '✨', name: 'Gold Aura Effect', desc: 'Glowing gold ring on your profile & chat.', price: 100, type: 'effect' },
+            { id: 'fx-fire', icon: '🔥', name: 'Fire Aura Effect', desc: 'Animated flame ring on your profile & chat.', price: 150, type: 'effect' },
+            { id: 'fx-neon', icon: '💠', name: 'Neon Cyan Effect', desc: 'Electric blue glow in Community Chat.', price: 180, type: 'effect' },
+            { id: 'fx-rainbow', icon: '🌈', name: 'Prism Legend Effect', desc: 'Ultimate multi-color glow effect.', price: 250, type: 'effect' }
+        ];
+
+        function openShopModal() {
+            document.getElementById('shop-modal').classList.remove('hidden');
+            document.getElementById('shop-feedback').classList.add('hidden');
+            renderShop();
+        }
+        function closeShopModal() {
+            document.getElementById('shop-modal').classList.add('hidden');
+        }
+        function showShopFeedback(msg, isErr = false) {
+            const el = document.getElementById('shop-feedback');
+            el.textContent = msg;
+            el.className = `mb-3 p-2.5 rounded-xl text-xs font-black text-center border ${isErr ? 'bg-red-50 text-red-600 border-red-200' : 'bg-green-50 text-green-700 border-green-200'}`;
+            el.classList.remove('hidden');
+        }
+        function renderShop() {
+            document.getElementById('shop-gems').textContent = state.gems ?? 100;
+            const list = document.getElementById('shop-items-list');
+            list.innerHTML = SHOP_ITEMS.map(item => {
+                const isOwnedEffect = item.type === 'effect' && (state.ownedEffects || []).includes(item.id);
+                const isEquipped = item.type === 'effect' && state.effect === item.id;
+                let btnHtml = `<button onclick="buyShopItem('${item.id}')" class="btn-duo btn-blue px-3 py-1.5 rounded-xl text-xs font-black whitespace-nowrap">💠 ${item.price}</button>`;
+                if (isEquipped) {
+                    btnHtml = `<span class="text-xs font-black text-green-600 px-2">Equipped</span>`;
+                } else if (isOwnedEffect) {
+                    btnHtml = `<button onclick="equipEffect('${item.id}')" class="btn-duo btn-green px-3 py-1.5 rounded-xl text-xs font-black">Equip</button>`;
+                } else if (item.type === 'sound' && state.soundPack === 'cyber') {
+                    btnHtml = `<span class="text-xs font-black text-green-600 px-2">Owned</span>`;
+                } else if (item.type === 'avatars' && (state.ownedAvatars || []).includes('👑')) {
+                    btnHtml = `<span class="text-xs font-black text-green-600 px-2">Owned</span>`;
+                }
+                return `
+                    <div class="flex items-center justify-between gap-3 bg-gray-50 border-2 border-gray-200 rounded-2xl p-3">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="w-11 h-11 rounded-xl bg-white border border-gray-200 flex items-center justify-center text-2xl shrink-0">${item.icon}</div>
+                            <div class="min-w-0">
+                                <div class="font-black text-sm text-[#3c3c3c] truncate">${item.name}</div>
+                                <div class="text-[11px] font-bold text-gray-500 leading-tight">${item.desc}</div>
+                            </div>
+                        </div>
+                        ${btnHtml}
+                    </div>
+                `;
+            }).join('');
+        }
+        function equipEffect(fxId) {
+            state.effect = fxId;
+            saveState();
+            renderShop();
+            showShopFeedback('Profile effect equipped! Visible in chat.');
+        }
+        function buyShopItem(id) {
+            const item = SHOP_ITEMS.find(i => i.id === id);
+            if (!item) return;
+            if ((state.gems || 0) < item.price) {
+                showShopFeedback('Not enough gems! Finish lessons to earn more.', true);
+                return;
+            }
+            state.gems -= item.price;
+            if (item.type === 'crate') {
+                const roll = Math.random();
+                if (roll < 0.45) {
+                    const bonus = 40 + Math.floor(Math.random() * 60);
+                    state.gems += bonus;
+                    showShopFeedback(`🎁 Crate opened! You won +${bonus} Gems!`);
+                } else if (roll < 0.75) {
+                    state.xpBoostLessons = (state.xpBoostLessons || 0) + 2;
+                    showShopFeedback('🎁 Crate opened! You won a 2-lesson 2x XP Boost!');
+                } else {
+                    const fxPool = ['fx-gold', 'fx-fire', 'fx-neon', 'fx-rainbow'];
+                    const pick = fxPool[Math.floor(Math.random() * fxPool.length)];
+                    if (!state.ownedEffects.includes(pick)) state.ownedEffects.push(pick);
+                    state.effect = pick;
+                    showShopFeedback(`🎁 JACKPOT! You unlocked & equipped ${pick.replace('fx-', '').toUpperCase()} Aura!`);
+                }
+            } else if (item.type === 'boost') {
+                state.xpBoostLessons = (state.xpBoostLessons || 0) + 3;
+                showShopFeedback('⚡ 2x XP Boost active for your next 3 lessons!');
+            } else if (item.type === 'freeze') {
+                state.streakFreezes = (state.streakFreezes || 0) + 1;
+                showShopFeedback('🧊 Streak Freeze added!');
+            } else if (item.type === 'sound') {
+                state.soundPack = 'cyber';
+                showShopFeedback('🎹 Cyber Synth Tone pack activated!');
+            } else if (item.type === 'avatars') {
+                ['🦁', '🤖', '⚡', '👑'].forEach(a => {
+                    if (!state.ownedAvatars.includes(a)) state.ownedAvatars.push(a);
+                });
+                showShopFeedback('👑 VIP Avatar Pack unlocked! Check your profile.');
+            } else if (item.type === 'effect') {
+                if (!state.ownedEffects.includes(item.id)) state.ownedEffects.push(item.id);
+                state.effect = item.id;
+                showShopFeedback(`${item.name} unlocked & equipped!`);
+            }
+            saveState();
+            renderShop();
+        }
+
+        // --- COMMUNITY CHAT ---
+        let localChatFallback = [
+            { username: 'MorslingoBot', avatar: '🦉', effect: 'fx-gold', text: '... --- ... Welcome to Community Chat! Share your progress.' }
+        ];
+        function openChatModal() {
+            document.getElementById('chat-modal').classList.remove('hidden');
+            if (window.cloudAccountApi && window.cloudReady) {
+                window.cloudAccountApi.subscribeChat(renderChatMessages);
+            } else {
+                renderChatMessages(localChatFallback);
+            }
+        }
+        function closeChatModal() {
+            document.getElementById('chat-modal').classList.add('hidden');
+        }
+        function renderChatMessages(msgs) {
+            const box = document.getElementById('chat-messages');
+            if (!box) return;
+            if (!msgs || msgs.length === 0) {
+                box.innerHTML = `<div class="text-center text-xs font-bold text-gray-400 py-4">No messages yet. Say hi!</div>`;
+                return;
+            }
+            box.innerHTML = msgs.map(m => `
+                <div class="flex items-start gap-2.5">
+                    <div class="w-9 h-9 rounded-full bg-white flex items-center justify-center text-lg shrink-0 ${m.effect || 'fx-none'}">${m.avatar || '🦉'}</div>
+                    <div class="bg-white border border-gray-200 rounded-2xl px-3 py-2 max-w-[80%] shadow-sm">
+                        <div class="text-[11px] font-black text-[#1cb0f6]">${(m.username || 'Guest').replace(/</g, '&lt;')}</div>
+                        <div class="text-sm font-bold text-[#3c3c3c] break-words">${(m.text || '').replace(/</g, '&lt;')}</div>
+                    </div>
+                </div>
+            `).join('');
+            box.scrollTop = box.scrollHeight;
+        }
+        async function sendChatMessage(e) {
+            e.preventDefault();
+            const inp = document.getElementById('chat-input');
+            const text = inp.value.trim();
+            if (!text) return;
+            inp.value = '';
+            const payload = {
+                username: currentUser || 'Guest',
+                avatar: state.avatar || '🦉',
+                effect: state.effect || 'fx-none',
+                text
+            };
+            if (window.cloudAccountApi && window.cloudReady) {
+                await window.cloudAccountApi.sendMessage(payload);
+            } else {
+                localChatFallback.push(payload);
+                renderChatMessages(localChatFallback);
+            }
+        }
+
+        function closeAuthModal() {
+            document.getElementById('auth-modal').classList.add('hidden');
+        }
+
+        function openAuthModal() {
+            const modal = document.getElementById('auth-modal');
+            const formView = document.getElementById('auth-form-view');
+            const profileView = document.getElementById('auth-profile-view');
+            if (currentUser) {
+                formView.classList.add('hidden');
+                profileView.classList.remove('hidden');
+                document.getElementById('profile-username').textContent = currentUser;
+                const pcs = document.getElementById('profile-cloud-status');
+                if (pcs) {
+                    if (window.cloudMode === 'firebase') {
+                        pcs.textContent = '☁️ Firebase Cloud Active';
+                        pcs.className = 'text-green-600 font-extrabold text-xs uppercase tracking-wider mb-3';
+                    } else {
+                        pcs.textContent = '⚠️ Local Only (Wipes on Refresh in Google Sites)';
+                        pcs.className = 'text-amber-600 font-extrabold text-xs uppercase tracking-wider mb-3';
+                    }
+                }
+                updateHeaderStats();
+            } else {
+                formView.classList.add('hidden');
+                formView.classList.remove('hidden');
+                profileView.classList.add('hidden');
+                setAuthMode(authMode);
+            }
+            modal.classList.remove('hidden');
+        }
+
+        function updateCloudPill() {
+            const pill = document.getElementById('cloud-status-pill');
+            if (!pill) return;
+            if (window.cloudMode === 'firebase') {
+                pill.textContent = window.cloudStatus === 'synced' ? '☁️ Cloud Auto-Saved' : '☁️ Cloud Ready';
+                pill.className = 'text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-green-100 text-green-700';
+            } else {
+                pill.textContent = '⚠️ Local Only';
+                pill.className = 'text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-amber-100 text-amber-700';
+            }
+        }
+
+        function setAuthMode(mode) {
+            authMode = mode;
+            const tabLogin = document.getElementById('tab-login');
+            const tabSignup = document.getElementById('tab-signup');
+            const title = document.getElementById('auth-title');
+            const submitBtn = document.getElementById('auth-submit-btn');
+            document.getElementById('auth-error').classList.add('hidden');
+            document.getElementById('auth-success').classList.add('hidden');
+
+            if (mode === 'login') {
+                tabLogin.className = 'flex-1 py-2 rounded-lg font-black text-sm bg-white shadow-sm text-[#1cb0f6]';
+                tabSignup.className = 'flex-1 py-2 rounded-lg font-black text-sm text-gray-500';
+                title.textContent = 'Sign In';
+                submitBtn.textContent = 'Sign In';
+            } else {
+                tabSignup.className = 'flex-1 py-2 rounded-lg font-black text-sm bg-white shadow-sm text-[#1cb0f6]';
+                tabLogin.className = 'flex-1 py-2 rounded-lg font-black text-sm text-gray-500';
+                title.textContent = 'Create Account';
+                submitBtn.textContent = 'Create Account';
+            }
+        }
+
+        async function handleAuthSubmit(e) {
+            e.preventDefault();
+            const username = document.getElementById('auth-username').value.trim();
+            const password = document.getElementById('auth-password').value;
+            const errEl = document.getElementById('auth-error');
+            const okEl = document.getElementById('auth-success');
+            const submitBtn = document.getElementById('auth-submit-btn');
+
+            errEl.classList.add('hidden');
+            okEl.classList.add('hidden');
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Connecting...';
+
+            try {
+                let data;
+                if (authMode === 'signup') {
+                    data = await window.cloudAccountApi.signup(username, password, state);
+                } else {
+                    data = await window.cloudAccountApi.login(username, password);
+                }
+                currentUser = data.username;
+                if (window.cloudAccountApi && window.cloudAccountApi.setActiveSession) {
+                    window.cloudAccountApi.setActiveSession(currentUser);
+                }
+                state = {
+                    xp: data.xp || 0,
+                    streak: data.streak || 1,
+                    gems: data.gems ?? 100,
+                    avatar: data.avatar || '🦉',
+                    effect: data.effect || 'fx-none',
+                    ownedEffects: data.ownedEffects || ['fx-none'],
+                    ownedAvatars: data.ownedAvatars || ['🦉', '🐱', '🦊', '🚀'],
+                    xpBoostLessons: data.xpBoostLessons || 0,
+                    streakFreezes: data.streakFreezes || 0,
+                    soundPack: data.soundPack || 'classic',
+                    dailyXp: data.dailyXp || 0,
+                    soundOn: data.soundOn !== false,
+                    unlockedLesson: data.unlockedLesson || 0,
+                    completedLessons: data.completedLessons || []
+                };
+                window.cloudStatus = 'synced';
+                updateHeaderStats();
+                renderHome();
+                document.getElementById('auth-password').value = '';
+                openAuthModal();
+            } catch (err) {
+                errEl.textContent = err.message || 'Authentication failed.';
+                errEl.classList.remove('hidden');
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = authMode === 'signup' ? 'Create Account' : 'Sign In';
+            }
+        }
+
+        function signOutAccount() {
+            currentUser = null;
+            if (window.cloudAccountApi && window.cloudAccountApi.setActiveSession) {
+                window.cloudAccountApi.setActiveSession(null);
+            }
+            state = {
+                xp: 0,
+                streak: 1,
+                gems: 100,
+                avatar: '🦉',
+                effect: 'fx-none',
+                ownedEffects: ['fx-none'],
+                ownedAvatars: ['🦉', '🐱', '🦊', '🚀'],
+                xpBoostLessons: 0,
+                streakFreezes: 0,
+                soundPack: 'classic',
+                dailyXp: 0,
+                soundOn: true,
+                unlockedLesson: 0,
+                completedLessons: []
+            };
+            window.cloudStatus = window.cloudReady ? 'ready' : 'unavailable';
+            updateHeaderStats();
+            renderHome();
+            openAuthModal();
+        }
+
+        // --- PORTABLE SAVE CODE (EXPORT / IMPORT) ---
+        function exportSaveCode(btn) {
+            const payload = { username: currentUser || 'Guest', state };
+            const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+            const ta = document.createElement('textarea');
+            ta.value = encoded;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            const fb = document.getElementById('backup-feedback');
+            try {
+                document.execCommand('copy');
+                if (btn) {
+                    const old = btn.textContent;
+                    btn.textContent = 'Copied ✓';
+                    setTimeout(() => btn.textContent = old, 1500);
+                }
+                if (fb) {
+                    fb.textContent = 'Save code copied! Paste it in "Load Code" after reloading.';
+                    fb.className = 'text-[11px] font-black text-center mt-2 text-green-600';
+                    fb.classList.remove('hidden');
+                }
+            } catch (err) {
+                if (fb) {
+                    fb.textContent = 'Could not copy automatically.';
+                    fb.className = 'text-[11px] font-black text-center mt-2 text-red-500';
+                    fb.classList.remove('hidden');
+                }
+            } finally {
+                document.body.removeChild(ta);
+            }
+        }
+
+        function toggleImportBox() {
+            const box = document.getElementById('import-box');
+            if (box) box.classList.toggle('hidden');
+        }
+
+        function importSaveCode() {
+            const inp = document.getElementById('import-code-input');
+            const fb = document.getElementById('backup-feedback');
+            const raw = (inp ? inp.value : '').trim();
+            if (!raw) return;
+            try {
+                const decoded = JSON.parse(decodeURIComponent(escape(atob(raw))));
+                if (!decoded || !decoded.state) throw new Error('Invalid code');
+                state = { ...state, ...decoded.state };
+                if (decoded.username) currentUser = decoded.username;
+                updateHeaderStats();
+                renderHome();
+                saveState();
+                if (inp) inp.value = '';
+                document.getElementById('import-box').classList.add('hidden');
+                if (fb) {
+                    fb.textContent = 'Progress restored! Welcome back.';
+                    fb.className = 'text-[11px] font-black text-center mt-2 text-green-600';
+                    fb.classList.remove('hidden');
+                }
+            } catch (e) {
+                if (fb) {
+                    fb.textContent = 'Invalid save code. Please double-check and try again.';
+                    fb.className = 'text-[11px] font-black text-center mt-2 text-red-500';
+                    fb.classList.remove('hidden');
+                }
+            }
+        }
+
+        async function runSaveStressTest() {
+            const btn = document.getElementById('btn-stress-test');
+            const out = document.getElementById('stress-test-result');
+            if (!btn || !out) return;
+            if (!currentUser) {
+                out.textContent = 'Sign in first to run the 100x auto-save test.';
+                out.className = 'text-[11px] font-black text-center mt-2 text-red-600';
+                out.classList.remove('hidden');
+                return;
+            }
+            btn.disabled = true;
+            btn.textContent = 'Testing 0/100...';
+            out.classList.remove('hidden');
+            let passed = 0;
+            for (let i = 1; i <= 100; i++) {
+                try {
+                    await window.cloudAccountApi.save(currentUser, state);
+                    passed++;
+                    if (i % 10 === 0) btn.textContent = `Testing ${i}/100...`;
+                } catch (e) {}
+            }
+            btn.disabled = false;
+            btn.textContent = 'Run 100x Auto-Save Test';
+            out.textContent = `${passed}/100 auto-saves succeeded!`;
+            out.className = `text-[11px] font-black text-center mt-2 ${passed === 100 ? 'text-green-600' : 'text-amber-600'}`;
+        }
+
+        // --- 3. AUDIO ENGINE & HELPERS ---
+        let audioCtx = null;
+        let morseTimers = [];
+
+        function ensureAudio() {
+            if (!audioCtx) {
+                const AC = window.AudioContext || window.webkitAudioContext;
+                if (AC) audioCtx = new AC();
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume().catch(() => {});
+            }
+        }
+
+        function toggleSound() {
+            state.soundOn = !state.soundOn;
+            saveState();
+        }
+
+        function playTone(durationMs, isDash = false) {
+            if (!state.soundOn) return;
+            ensureAudio();
+            if (!audioCtx) return;
+            const now = audioCtx.currentTime;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = state.soundPack === 'cyber' ? 'triangle' : 'sine';
+            // Distinct pitch for Dit (higher) vs Dah (lower)
+            osc.frequency.setValueAtTime(isDash ? 540 : 760, now);
+            gain.gain.setValueAtTime(0.001, now);
+            gain.gain.exponentialRampToValueAtTime(0.22, now + 0.01);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + durationMs / 1000);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now);
+            osc.stop(now + durationMs / 1000 + 0.02);
+        }
+
+        function stopMorsePlayback() {
+            morseTimers.forEach(t => clearTimeout(t));
+            morseTimers = [];
+        }
+
+        function playMorseSequence(morseStr) {
+            if (!state.soundOn || !morseStr) return;
+            stopMorsePlayback();
+            let delay = 0;
+            const dotMs = 85;
+            const dashMs = 270;
+            for (const ch of morseStr) {
+                if (ch === '.') {
+                    morseTimers.push(setTimeout(() => playTone(dotMs, false), delay));
+                    delay += dotMs + 85;
+                } else if (ch === '-') {
+                    morseTimers.push(setTimeout(() => playTone(dashMs, true), delay));
+                    delay += dashMs + 85;
+                } else if (ch === ' ') {
+                    delay += 220;
+                } else if (ch === '/') {
+                    delay += 420;
+                }
+            }
+        }
+
+        function copyAppCode(btn) {
+            const code = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+            const ta = document.createElement('textarea');
+            ta.value = code;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+                document.execCommand('copy');
+                if (btn) {
+                    const old = btn.textContent;
+                    btn.textContent = '✅';
+                    setTimeout(() => btn.textContent = old, 1500);
+                }
+            } catch (e) {}
+            document.body.removeChild(ta);
+        }
+
+        function playFeedbackSound(isCorrect) {
+            if (!state.soundOn) return;
+            ensureAudio();
+            const now = audioCtx.currentTime;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            if (isCorrect) {
+                osc.frequency.setValueAtTime(523.25, now);
+                osc.frequency.setValueAtTime(659.25, now + 0.1);
+                gain.gain.setValueAtTime(0.2, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+                osc.start(now);
+                osc.stop(now + 0.3);
+            } else {
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(220, now);
+                osc.frequency.setValueAtTime(165, now + 0.12);
+                gain.gain.setValueAtTime(0.15, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+                osc.start(now);
+                osc.stop(now + 0.3);
+            }
+        }
+
+        // --- 4. HOME SCREEN RENDER ---
+        function renderHome() {
+            const pathEl = document.getElementById('lesson-path');
+            pathEl.innerHTML = '';
+
+            STAGES.forEach(stage => {
+                // Stage Banner Header with Difficulty Badge
+                const stageHeader = document.createElement('div');
+                stageHeader.className = `w-full max-w-md ${stage.color} ${stage.border} border-b-4 text-white rounded-2xl p-4 my-2 shadow-sm text-center relative`;
+                stageHeader.innerHTML = `
+                    <span class="inline-block text-[10px] font-black uppercase tracking-widest bg-white/25 px-2.5 py-0.5 rounded-full mb-1">${stage.badge} • ${stage.dotMs}ms dit</span>
+                    <div class="text-xs font-black uppercase tracking-widest opacity-90">${stage.title}</div>
+                    <div class="text-base sm:text-lg font-black">${stage.desc}</div>
+                `;
+                pathEl.appendChild(stageHeader);
+
+                const stageLessons = LESSONS.filter(l => l.stage === stage.id);
+
+                stageLessons.forEach((lesson, localIdx) => {
+                    const idx = lesson.id;
+                    const isCompleted = state.completedLessons.includes(idx);
+                    const isUnlocked = idx <= state.unlockedLesson;
+                    const isLastInStage = localIdx === stageLessons.length - 1;
+
+                    // Zig-zag offset like Duolingo
+                    const offsets = ['0px', '38px', '0px', '-38px'];
+                    const offsetX = offsets[localIdx % offsets.length];
+
+                    const nodeWrapper = document.createElement('div');
+                    nodeWrapper.className = `path-node flex flex-col items-center ${isLastInStage ? 'last mb-4' : ''} ${isCompleted ? 'completed' : ''}`;
+                    nodeWrapper.style.transform = `translateX(${offsetX})`;
+
+                    const btn = document.createElement('button');
+                    btn.className = `relative z-10 w-20 h-20 rounded-full btn-duo flex flex-col items-center justify-center font-black text-xl shadow-md ${
+                        isCompleted ? 'btn-gold' : isUnlocked ? 'btn-green ring-active' : 'btn-locked opacity-80 hover:opacity-100'
+                    }`;
+                    btn.innerHTML = isUnlocked
+                        ? `<span>${lesson.letters.join('')}</span>`
+                        : `<span class="text-lg">🔓</span><span class="text-[10px] font-black leading-none mt-0.5">${lesson.letters.join('')}</span>`;
+                    btn.title = isUnlocked ? `Start ${lesson.title}` : `Skip to ${lesson.title}`;
+                    btn.onclick = () => {
+                        if (!isUnlocked) {
+                            for (let i = 0; i < idx; i++) {
+                                if (!state.completedLessons.includes(i)) {
+                                    state.completedLessons.push(i);
+                                }
+                            }
+                            state.unlockedLesson = Math.max(state.unlockedLesson, idx);
+                            saveState();
+                            renderHome();
+                        }
+                        startLesson(idx);
+                    };
+
+                    const label = document.createElement('div');
+                    label.className = `mt-2 text-center bg-white px-3 py-1 rounded-xl border border-gray-200 shadow-sm`;
+                    label.innerHTML = `<div class="text-xs font-black text-gray-700">${lesson.title}</div>`;
+
+                    nodeWrapper.appendChild(btn);
+                    nodeWrapper.appendChild(label);
+                    pathEl.appendChild(nodeWrapper);
+                });
+            });
+        }
+
+        // --- 5. QUESTION GENERATOR ---
+        function getLearnedLetters(upToLessonIdx) {
+            let arr = [];
+            for (let i = 0; i <= upToLessonIdx && i < LESSONS.length; i++) {
+                arr.push(...LESSONS[i].letters);
+            }
+            return arr;
+        }
+
+        function getValidWords(learnedLetters) {
+            const set = new Set(learnedLetters);
+            return WORD_BANK.filter(w => w.split('').every(ch => set.has(ch)));
+        }
+
+        function textToMorse(text) {
+            return text.split('').map(ch => ch === ' ' ? '/' : MORSE_MAP[ch] || '').join(' ');
+        }
+
+        function pickRandom(arr) {
+            return arr[Math.floor(Math.random() * arr.length)];
+        }
+
+        function shuffle(arr) {
+            const a = [...arr];
+            for (let i = a.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [a[i], a[j]] = [a[j], a[i]];
+            }
+            return a;
+        }
+
+        function buildChoiceOptions(correctLetter, pool) {
+            const options = new Set([correctLetter]);
+            const allLetters = Object.keys(MORSE_MAP);
+            const candidatePool = pool.length >= 4 ? pool : allLetters;
+            while (options.size < Math.min(4, candidatePool.length)) {
+                options.add(pickRandom(candidatePool));
+            }
+            return shuffle(Array.from(options));
+        }
+
+        function makeQuestion(type, target, pool) {
+            if (type === 'intro') {
+                return { type: 'intro', letter: target, morse: MORSE_MAP[target] };
+            }
+            if (type === 'tap_letter') {
+                return {
+                    type: 'tap',
+                    prompt: `Tap the Morse code for "${target}"`,
+                    targetText: target,
+                    targetMorse: MORSE_MAP[target],
+                    isWord: false
+                };
+            }
+            if (type === 'read_letter') {
+                return {
+                    type: 'choice',
+                    prompt: 'What letter is this?',
+                    morse: MORSE_MAP[target],
+                    answer: target,
+                    options: buildChoiceOptions(target, pool)
+                };
+            }
+            if (type === 'tap_word') {
+                return {
+                    type: 'tap',
+                    prompt: `Tap the Morse code for the word "${target}"`,
+                    targetText: target,
+                    targetMorse: textToMorse(target),
+                    isWord: true
+                };
+            }
+            if (type === 'read_word') {
+                return {
+                    type: 'word_decode',
+                    prompt: 'Decode this Morse message',
+                    morse: textToMorse(target),
+                    answer: target
+                };
+            }
+        }
+
+        // --- 6. SESSION CONTROL ---
+        let session = {
+            mode: 'lesson', // 'lesson' or 'practice'
+            lessonIdx: 0,
+            questions: [],
+            index: 0,
+            correctCount: 0,
+            checked: false,
+            lastCorrect: false,
+            selectedOption: null,
+            userMorse: ''
+        };
+
+        function startLesson(idx) {
+            const lesson = LESSONS[idx];
+            const [l1, l2] = lesson.letters;
+            const learned = getLearnedLetters(idx);
+            const validWords = getValidWords(learned);
+
+            // Exact structure requested:
+            // 1. Intro letter 1 -> 2 Qs (tap + read)
+            // 2. Intro letter 2 -> 2 Qs (tap + read)
+            // 3. 10 questions after mixing learned letters & words
+            const qs = [
+                makeQuestion('intro', l1, learned),
+                makeQuestion('tap_letter', l1, learned),
+                makeQuestion('read_letter', l1, learned),
+                makeQuestion('intro', l2, learned),
+                makeQuestion('tap_letter', l2, learned),
+                makeQuestion('read_letter', l2, learned)
+            ];
+
+            for (let i = 0; i < 10; i++) {
+                const useWord = validWords.length > 0 && idx >= 1 && Math.random() < 0.35;
+                if (useWord) {
+                    const word = pickRandom(validWords);
+                    qs.push(makeQuestion(Math.random() < 0.5 ? 'tap_word' : 'read_word', word, learned));
+                } else {
+                    const target = Math.random() < 0.5 ? pickRandom([l1, l2]) : pickRandom(learned);
+                    qs.push(makeQuestion(Math.random() < 0.5 ? 'tap_letter' : 'read_letter', target, learned));
+                }
+            }
+
+            session = {
+                mode: 'lesson',
+                lessonIdx: idx,
+                questions: qs,
+                index: 0,
+                correctCount: 0,
+                checked: false,
+                lastCorrect: false,
+                selectedOption: null,
+                userMorse: ''
+            };
+            openLessonView();
+        }
+
+        function startPractice() {
+            // Only pull characters & words from lessons the user has COMPLETED
+            const completedIds = (state.completedLessons && state.completedLessons.length > 0)
+                ? state.completedLessons
+                : [0]; // Fallback to Lesson 0 (E & T) if none completed yet
+            const learnedSet = new Set();
+            completedIds.forEach(id => {
+                if (LESSONS[id]) LESSONS[id].letters.forEach(l => learnedSet.add(l));
+            });
+            const learned = Array.from(learnedSet);
+            const validWords = getValidWords(learned);
+            const qs = [];
+
+            // 50 rapid-fire questions spamming everything learned
+            for (let i = 0; i < 50; i++) {
+                const r = Math.random();
+                if (validWords.length > 0 && r < 0.35) {
+                    const w = pickRandom(validWords);
+                    qs.push(makeQuestion(Math.random() < 0.5 ? 'tap_word' : 'read_word', w, learned));
+                } else {
+                    const l = pickRandom(learned);
+                    qs.push(makeQuestion(Math.random() < 0.5 ? 'tap_letter' : 'read_letter', l, learned));
+                }
+            }
+
+            session = {
+                mode: 'practice',
+                lessonIdx: -1,
+                questions: qs,
+                index: 0,
+                correctCount: 0,
+                checked: false,
+                lastCorrect: false,
+                selectedOption: null,
+                userMorse: ''
+            };
+            openLessonView();
+        }
+
+        function openLessonView() {
+            document.getElementById('home-view').classList.add('hidden');
+            document.getElementById('home-header').classList.add('hidden');
+            document.getElementById('lesson-view').classList.remove('hidden');
+            const skipBtn = document.getElementById('btn-skip-lesson');
+            if (skipBtn) skipBtn.classList.toggle('hidden', session.mode !== 'lesson');
+            renderCurrentQuestion();
+        }
+
+        function skipCurrentLesson() {
+            if (session.mode !== 'lesson') return;
+            stopMorsePlayback();
+            for (let i = 0; i <= session.lessonIdx; i++) {
+                if (!state.completedLessons.includes(i)) {
+                    state.completedLessons.push(i);
+                }
+            }
+            if (session.lessonIdx >= state.unlockedLesson && state.unlockedLesson < LESSONS.length - 1) {
+                state.unlockedLesson = session.lessonIdx + 1;
+            }
+            saveState();
+            exitToHome();
+        }
+
+        function confirmExit() {
+            document.getElementById('exit-modal').classList.remove('hidden');
+        }
+        function closeExitModal() {
+            document.getElementById('exit-modal').classList.add('hidden');
+        }
+        function exitToHome() {
+            stopMorsePlayback();
+            closeExitModal();
+            document.getElementById('lesson-view').classList.add('hidden');
+            document.getElementById('home-view').classList.remove('hidden');
+            document.getElementById('home-header').classList.remove('hidden');
+            renderHome();
+        }
+
+        // --- 7. RENDER QUESTION ---
+        function renderCurrentQuestion() {
+            stopMorsePlayback();
+            session.checked = false;
+            session.selectedOption = null;
+            session.userMorse = '';
+
+            const q = session.questions[session.index];
+            const total = session.questions.length;
+
+            // Update progress bar
+            const pct = ((session.index) / total) * 100;
+            document.getElementById('progress-bar').style.width = `${pct}%`;
+            document.getElementById('progress-text').textContent = `${session.index + 1}/${total}`;
+
+            // Reset bottom bar
+            const bottomBar = document.getElementById('bottom-bar');
+            bottomBar.className = 'fixed bottom-0 left-0 right-0 bg-white border-t-2 border-gray-200 p-4 sm:p-5 z-40';
+            document.getElementById('feedback-content').classList.add('hidden');
+
+            const btnCheck = document.getElementById('btn-check');
+            btnCheck.className = 'btn-duo btn-green font-black text-base uppercase tracking-wider px-8 py-3.5 rounded-2xl w-full sm:w-auto sm:ml-auto';
+            btnCheck.disabled = false;
+
+            const stage = document.getElementById('question-stage');
+
+            if (q.type === 'intro') {
+                btnCheck.textContent = 'Got It';
+                stage.innerHTML = `
+                    <div class="text-xs font-black uppercase tracking-widest text-[#1cb0f6] mb-2 bg-sky-50 px-3 py-1 rounded-full border border-sky-200">
+                        New Letter
+                    </div>
+                    <h2 class="text-2xl sm:text-3xl font-black mb-6 text-center">Meet the letter "${q.letter}"</h2>
+                    <div class="bg-white border-2 border-gray-200 rounded-3xl p-8 w-full max-w-xs flex flex-col items-center shadow-sm mb-6">
+                        <div class="text-7xl font-black text-[#3c3c3c] mb-3">${q.letter}</div>
+                        <div class="morse-pill text-4xl font-black text-[#58cc02] tracking-widest mb-4">${q.morse}</div>
+                        <button onclick="playMorseSequence('${q.morse}')" class="btn-duo btn-blue px-6 py-2.5 rounded-2xl font-black text-sm flex items-center gap-2">
+                            <span>🔊</span> Listen
+                        </button>
+                    </div>
+                    <p class="text-gray-500 font-bold text-sm text-center">Dot (.) is a short tap. Dash (-) is a longer signal.</p>
+                `;
+                setTimeout(() => playMorseSequence(q.morse), 300);
+            } else if (q.type === 'choice') {
+                btnCheck.textContent = 'Check';
+                btnCheck.disabled = true;
+                btnCheck.classList.add('opacity-50');
+                stage.innerHTML = `
+                    <h2 class="text-2xl font-black mb-6 text-center w-full">${q.prompt}</h2>
+                    <div class="bg-sky-50 border-2 border-sky-200 rounded-3xl px-8 py-6 mb-8 flex flex-col items-center gap-3">
+                        <div class="morse-pill text-5xl font-black text-[#1899d6]">${q.morse}</div>
+                        <button onclick="playMorseSequence('${q.morse}')" class="text-sm font-extrabold text-[#1cb0f6] hover:underline flex items-center gap-1">
+                            🔊 Play Sound
+                        </button>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3 w-full max-w-md">
+                        ${q.options.map(opt => `
+                            <button onclick="selectOption(this, '${opt}')" class="option-btn btn-duo btn-gray rounded-2xl py-5 text-2xl font-black">
+                                ${opt}
+                            </button>
+                        `).join('')}
+                    </div>
+                `;
+                setTimeout(() => playMorseSequence(q.morse), 300);
+            } else if (q.type === 'tap') {
+                btnCheck.textContent = 'Check';
+                btnCheck.disabled = true;
+                btnCheck.classList.add('opacity-50');
+                stage.innerHTML = `
+                    <h2 class="text-2xl font-black mb-2 text-center">${q.prompt}</h2>
+                    ${q.isWord ? `<p class="text-gray-400 font-bold text-sm mb-4 text-center">Use "Space" between letters</p>` : `<div class="mb-4"></div>`}
+                    
+                    <div class="w-full max-w-md bg-gray-100 border-2 border-gray-200 rounded-2xl p-4 min-h-[76px] flex items-center justify-center mb-6">
+                        <div id="user-morse-display" class="morse-pill text-3xl sm:text-4xl font-black text-[#3c3c3c] break-all text-center">
+                            <span class="text-gray-300 text-lg font-sans font-bold">Tap below...</span>
+                        </div>
+                    </div>
+
+                    <div class="grid ${q.isWord ? 'grid-cols-3' : 'grid-cols-2'} gap-3 w-full max-w-md mb-4">
+                        <button onclick="addMorseChar('.')" class="tap-pad btn-duo btn-blue rounded-2xl py-6 flex flex-col items-center justify-center">
+                            <span class="text-4xl font-black leading-none mb-1">•</span>
+                            <span class="text-xs font-black uppercase opacity-90">Dit (.)</span>
+                        </button>
+                        <button onclick="addMorseChar('-')" class="tap-pad btn-duo btn-blue rounded-2xl py-6 flex flex-col items-center justify-center">
+                            <span class="text-4xl font-black leading-none mb-1">—</span>
+                            <span class="text-xs font-black uppercase opacity-90">Dah (-)</span>
+                        </button>
+                        ${q.isWord ? `
+                        <button onclick="addMorseChar(' ')" class="tap-pad btn-duo btn-gray rounded-2xl py-6 flex flex-col items-center justify-center">
+                            <span class="text-2xl font-black leading-none mb-1">␣</span>
+                            <span class="text-xs font-black uppercase text-gray-500">Space</span>
+                        </button>` : ''}
+                    </div>
+
+                    <div class="flex gap-3">
+                        <button onclick="backspaceMorse()" class="text-sm font-extrabold text-gray-500 hover:text-gray-700 px-3 py-1 rounded-xl bg-gray-100">⌫ Delete</button>
+                        <button onclick="clearMorse()" class="text-sm font-extrabold text-gray-500 hover:text-gray-700 px-3 py-1 rounded-xl bg-gray-100">Clear</button>
+                    </div>
+                `;
+            } else if (q.type === 'word_decode') {
+                btnCheck.textContent = 'Check';
+                btnCheck.disabled = true;
+                btnCheck.classList.add('opacity-50');
+                stage.innerHTML = `
+                    <h2 class="text-2xl font-black mb-5 text-center">${q.prompt}</h2>
+                    <div class="bg-sky-50 border-2 border-sky-200 rounded-3xl px-6 py-5 mb-6 w-full max-w-md flex flex-col items-center gap-3">
+                        <div class="morse-pill text-2xl sm:text-3xl font-black text-[#1899d6] break-words text-center">${q.morse}</div>
+                        <button onclick="playMorseSequence('${q.morse}')" class="text-sm font-extrabold text-[#1cb0f6] hover:underline">
+                            🔊 Play Audio
+                        </button>
+                    </div>
+                    <input id="word-input" type="text" autocomplete="off" autocapitalize="characters"
+                        placeholder="Type the word..."
+                        oninput="onWordInput(this)"
+                        onkeydown="if(event.key==='Enter' && this.value.trim()) handleMainAction()"
+                        class="w-full max-w-md border-2 border-gray-300 focus:border-[#1cb0f6] rounded-2xl px-5 py-4 text-center text-2xl font-black uppercase outline-none tracking-widest" />
+                `;
+                setTimeout(() => {
+                    const inp = document.getElementById('word-input');
+                    if (inp) inp.focus();
+                }, 100);
+            }
+        }
+
+        // --- 8. USER INTERACTION HANDLERS ---
+        function selectOption(btnEl, val) {
+            if (session.checked) return;
+            document.querySelectorAll('.option-btn').forEach(b => b.classList.remove('selected'));
+            btnEl.classList.add('selected');
+            session.selectedOption = val;
+            const checkBtn = document.getElementById('btn-check');
+            checkBtn.disabled = false;
+            checkBtn.classList.remove('opacity-50');
+        }
+
+        function addMorseChar(ch) {
+            if (session.checked) return;
+            if (ch === ' ' && (session.userMorse === '' || session.userMorse.endsWith(' '))) return;
+            session.userMorse += ch;
+            if (ch === '.') playTone(85, false);
+            if (ch === '-') playTone(270, true);
+            updateUserMorseDisplay();
+        }
+
+        function backspaceMorse() {
+            if (session.checked) return;
+            session.userMorse = session.userMorse.slice(0, -1);
+            updateUserMorseDisplay();
+        }
+
+        function clearMorse() {
+            if (session.checked) return;
+            session.userMorse = '';
+            updateUserMorseDisplay();
+        }
+
+        function updateUserMorseDisplay() {
+            const disp = document.getElementById('user-morse-display');
+            if (!disp) return;
+            if (session.userMorse.length === 0) {
+                disp.innerHTML = `<span class="text-gray-300 text-lg font-sans font-bold">Tap below...</span>`;
+            } else {
+                disp.textContent = session.userMorse.replace(/ /g, ' / ');
+            }
+            const checkBtn = document.getElementById('btn-check');
+            const hasVal = session.userMorse.trim().length > 0;
+            checkBtn.disabled = !hasVal;
+            checkBtn.classList.toggle('opacity-50', !hasVal);
+        }
+
+        function onWordInput(inp) {
+            if (session.checked) return;
+            const hasVal = inp.value.trim().length > 0;
+            const checkBtn = document.getElementById('btn-check');
+            checkBtn.disabled = !hasVal;
+            checkBtn.classList.toggle('opacity-50', !hasVal);
+        }
+
+        function handleMainAction() {
+            const q = session.questions[session.index];
+
+            // Intro slides just advance immediately
+            if (q.type === 'intro') {
+                advanceQuestion();
+                return;
+            }
+
+            if (!session.checked) {
+                checkAnswer();
+            } else {
+                advanceQuestion();
+            }
+        }
+
+        function checkAnswer() {
+            const q = session.questions[session.index];
+            let isCorrect = false;
+            let expectedDisplay = '';
+
+            if (q.type === 'choice') {
+                isCorrect = session.selectedOption === q.answer;
+                expectedDisplay = `${q.morse} is ${q.answer}`;
+            } else if (q.type === 'tap') {
+                const userClean = session.userMorse.trim().replace(/\s+/g, ' ');
+                const targetClean = q.targetMorse.trim().replace(/\s+/g, ' ');
+                isCorrect = userClean === targetClean;
+                expectedDisplay = `Correct: ${q.targetMorse.replace(/ /g, ' / ')}`;
+            } else if (q.type === 'word_decode') {
+                const inp = document.getElementById('word-input');
+                const val = (inp ? inp.value : '').trim().toUpperCase();
+                isCorrect = val === q.answer;
+                expectedDisplay = `Correct answer: ${q.answer}`;
+                if (inp) inp.disabled = true;
+            }
+
+            session.checked = true;
+            session.lastCorrect = isCorrect;
+            if (isCorrect) {
+                session.correctCount++;
+            }
+            playFeedbackSound(isCorrect);
+
+            // Show feedback sheet
+            const bottomBar = document.getElementById('bottom-bar');
+            const content = document.getElementById('feedback-content');
+            const icon = document.getElementById('feedback-icon');
+            const title = document.getElementById('feedback-title');
+            const sub = document.getElementById('feedback-sub');
+            const btnCheck = document.getElementById('btn-check');
+
+            content.classList.remove('hidden');
+            btnCheck.textContent = 'Continue';
+            btnCheck.disabled = false;
+            btnCheck.classList.remove('opacity-50');
+
+            if (isCorrect) {
+                bottomBar.className = 'fixed bottom-0 left-0 right-0 bg-[#d7ffb8] border-t-2 border-[#a5ed6e] p-4 sm:p-5 z-40';
+                icon.textContent = '✓';
+                icon.className = 'w-12 h-12 rounded-full flex items-center justify-center text-2xl font-black bg-white text-[#58cc02] shadow-sm shrink-0';
+                title.textContent = pickRandom(['Nicely done!', 'Awesome!', 'Spot on!', 'Great rhythm!']);
+                title.className = 'text-xl font-black text-[#46a302]';
+                sub.textContent = '';
+                btnCheck.className = 'btn-duo btn-green font-black text-base uppercase tracking-wider px-8 py-3.5 rounded-2xl w-full sm:w-auto sm:ml-auto';
+            } else {
+                bottomBar.className = 'fixed bottom-0 left-0 right-0 bg-[#ffdfe0] border-t-2 border-[#ffc1c1] p-4 sm:p-5 z-40';
+                icon.textContent = '✕';
+                icon.className = 'w-12 h-12 rounded-full flex items-center justify-center text-2xl font-black bg-white text-[#ff4b4b] shadow-sm shrink-0';
+                title.textContent = 'Not quite!';
+                title.className = 'text-xl font-black text-[#ea2b2b]';
+                sub.textContent = expectedDisplay;
+                sub.className = 'text-sm font-bold text-[#ea2b2b] morse-pill';
+                btnCheck.className = 'btn-duo btn-red font-black text-base uppercase tracking-wider px-8 py-3.5 rounded-2xl w-full sm:w-auto sm:ml-auto';
+            }
+        }
+
+        function advanceQuestion() {
+            session.index++;
+            if (session.index >= session.questions.length) {
+                finishSession();
+            } else {
+                renderCurrentQuestion();
+            }
+        }
+
+        function finishSession() {
+            const gradedCount = session.questions.filter(q => q.type !== 'intro').length;
+            const acc = gradedCount > 0 ? Math.round((session.correctCount / gradedCount) * 100) : 100;
+            let earnedXp = session.mode === 'practice' ? 50 : 20;
+            if ((state.xpBoostLessons || 0) > 0) {
+                earnedXp *= 2;
+                state.xpBoostLessons--;
+            }
+            const earnedGems = session.mode === 'practice' ? 35 : 15;
+
+            state.xp += earnedXp;
+            state.gems = (state.gems ?? 100) + earnedGems;
+            state.dailyXp = (state.dailyXp || 0) + earnedXp;
+            if (session.mode === 'lesson') {
+                if (!state.completedLessons.includes(session.lessonIdx)) {
+                    state.completedLessons.push(session.lessonIdx);
+                }
+                if (session.lessonIdx === state.unlockedLesson && state.unlockedLesson < LESSONS.length - 1) {
+                    state.unlockedLesson++;
+                }
+            }
+            saveState();
+
+            document.getElementById('summary-title').textContent =
+                session.mode === 'practice' ? 'Practice Complete!' : 'Lesson Complete!';
+            document.getElementById('summary-xp').textContent = `+${earnedXp} XP • +${earnedGems} 💠`;
+            document.getElementById('summary-acc').textContent = `${acc}%`;
+            document.getElementById('summary-view').classList.remove('hidden');
+        }
+
+        function closeSummary() {
+            document.getElementById('summary-view').classList.add('hidden');
+            exitToHome();
+        }
+
+        // --- INIT ---
+        if (window.cloudAccountApi && window.cloudAccountApi.getActiveSession) {
+            const savedAcc = window.cloudAccountApi.getActiveSession();
+            if (savedAcc) {
+                currentUser = savedAcc.username;
+                state = {
+                    xp: savedAcc.xp || 0,
+                    streak: savedAcc.streak || 1,
+                    gems: savedAcc.gems ?? 100,
+                    avatar: savedAcc.avatar || '🦉',
+                    effect: savedAcc.effect || 'fx-none',
+                    ownedEffects: savedAcc.ownedEffects || ['fx-none'],
+                    ownedAvatars: savedAcc.ownedAvatars || ['🦉', '🐱', '🦊', '🚀'],
+                    xpBoostLessons: savedAcc.xpBoostLessons || 0,
+                    streakFreezes: savedAcc.streakFreezes || 0,
+                    soundPack: savedAcc.soundPack || 'classic',
+                    dailyXp: savedAcc.dailyXp || 0,
+                    soundOn: savedAcc.soundOn !== false,
+                    unlockedLesson: savedAcc.unlockedLesson || 0,
+                    completedLessons: savedAcc.completedLessons || []
+                };
+                window.cloudStatus = 'synced';
+            }
+        }
+        loadState();
+        renderHome();
+    </script>
+
+<iframe ng-non-bindable="" frameborder="0" hspace="0" marginheight="0" marginwidth="0" scrolling="no" tabindex="-1" vspace="0" width="100%" aria-hidden="true" id="I0_1797501027165" name="I0_1797501027165" src="https://bard-frontend.firebaseapp.com/__/auth/iframe?apiKey=AIzaSyCqyCcs2R2e7AegGjvFAwG98wlamtbHvZY&amp;appName=%5BDEFAULT%5D&amp;v=11.6.1&amp;eid=p&amp;usegapi=1&amp;jsh=m%3B%2F_%2Fscs%2Fabc-static%2F_%2Fjs%2Fk%3Dgapi.lb.en.smUXTMp7CeY.O%2Fd%3D1%2Frs%3DAHpOoo_-UMASGI-dbLvJPxfO6N46l3l46A%2Fm%3D__features__#id=I0_1797501027165&amp;_gfid=I0_1797501027165&amp;parent=blob%3A%2F%2F&amp;pfname=&amp;rpctoken=24219432" __gcrchildframeremotetoken="c23ce5de5ed134f4f12517acb2709bb2" style="position: absolute; top: -100px; width: 1px; height: 1px;"></iframe></body></html>
